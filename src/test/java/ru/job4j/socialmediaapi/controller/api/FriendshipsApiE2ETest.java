@@ -92,9 +92,6 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
         assertThat(responseDelete.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(responseDelete.getBody()).isNull();
 
-//        var count = dbAssert.queryForObject("SELECT COUNT(*) FROM friendships", Integer.class);
-//        assertThat(count).isZero();
-
         var friendship = friendshipRepository.findFriendships(new FriendshipRepository.FindFriendshipsRequest(fromUserId));
         assertThat(friendship.friendships()).hasSize(0);
     }

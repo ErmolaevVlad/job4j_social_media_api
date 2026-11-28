@@ -31,7 +31,7 @@ class JdbcFriendshipRepositoryTest {
 
     @Test
     @DisplayName("Успех - создание дружбы с автогенерацией UUID")
-    void whenCreateFriendshipThenReturnStoredData() throws DomainException {
+    void whenCreateFriendshipThenReturnStoredData() {
         var offerResponse = createOffer(USER_1, USER_2);
 
         var friendshipRequest = new FriendshipRepository.CreateFriendshipRequest(
@@ -44,9 +44,9 @@ class JdbcFriendshipRepositoryTest {
         var rsl = friendshipRepository.createFriendship(friendshipRequest);
 
         assertThat(rsl).isNotNull();
-        assertThat(rsl.id()).isNotNull();
+        assertThat(rsl.get().id()).isNotNull();
 
-        assertThat(rsl)
+        assertThat(rsl.get())
                 .usingRecursiveComparison()
                 .ignoringFields("id")
                 .isEqualTo(friendshipRequest);
@@ -54,7 +54,7 @@ class JdbcFriendshipRepositoryTest {
 
     @Test
     @DisplayName("Успех - вернуть список друзей")
-    void whenFindFriendshipThenReturnFriends() throws DomainException {
+    void whenFindFriendshipThenReturnFriends() {
         createFriendshipPair(USER_1, USER_2);
 
         var rsl = friendshipRepository.findFriendships(
@@ -70,7 +70,7 @@ class JdbcFriendshipRepositoryTest {
 
     @Test
     @DisplayName("Должен выбросить исключение при нарушении chk_canonical_order (first_user_id >= second_user_id)")
-    void shouldThrowExceptionWhenCanonicalOrderIsViolated() throws DomainException {
+    void shouldThrowExceptionWhenCanonicalOrderIsViolated() {
         var offerResponse = createOffer(USER_2, USER_1);
 
         var friendshipRequest = new FriendshipRepository.CreateFriendshipRequest(
@@ -85,8 +85,8 @@ class JdbcFriendshipRepositoryTest {
     }
 
     @Test
-    @DisplayName("Должен выбросить DuplicateFriendshipException при попытке повторно добавить тех же пользователей")
-    void shouldThrowDuplicateFriendshipExceptionWhenPairAlreadyExists() throws DomainException {
+    @DisplayName("Возвращает пустой Optional, если дружба уже существует")
+    void shouldReturnEmptyOptionalWhenPairAlreadyExists() {
 
         var createOfferResponse = createOffer(USER_1, USER_2);
 
@@ -103,18 +103,18 @@ class JdbcFriendshipRepositoryTest {
                 FIXED_NOW
         );
 
-        assertThatThrownBy(() -> friendshipRepository.createFriendship(secondFriendshipRequest))
-                .isInstanceOf(DuplicateFriendshipException.class);
+        var result = friendshipRepository.createFriendship(secondFriendshipRequest);
+        assertThat(result).isEmpty();
     }
 
-    private OfferFriendshipRepository.CreateOfferFriendshipResponse createOffer(UUID fromUser, UUID toUser) throws DomainException {
+    private OfferFriendshipRepository.CreateOfferFriendshipResponse createOffer(UUID fromUser, UUID toUser) {
         var offerRequest = new OfferFriendshipRepository.CreateOfferFriendshipRequest(
                 fromUser, toUser, FriendshipStatus.PENDING, FIXED_NOW, FIXED_NOW
         );
         return offerFriendshipRepository.createOfferFriendship(offerRequest);
     }
 
-    private void createFriendshipPair(UUID fromUser, UUID toUser) throws DomainException {
+    private void createFriendshipPair(UUID fromUser, UUID toUser) {
         var createOfferResponse = createOffer(fromUser, toUser);
         var friendshipRequest = new FriendshipRepository.CreateFriendshipRequest(
                 fromUser, toUser, createOfferResponse.id(), FIXED_NOW
