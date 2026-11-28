@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.job4j.socialmediaapi.exception.*;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -44,8 +45,7 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public CreateFriendshipResponse createFriendship(CreateFriendshipRequest requestCreate)
-            throws DomainException {
+    public Optional<CreateFriendshipResponse> createFriendship(CreateFriendshipRequest requestCreate) {
         UUID friendshipId = UUID.randomUUID();
         try {
             var result = jdbcTemplate.query(
@@ -65,10 +65,10 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
             );
 
             if (result.isEmpty()) {
-                throw new DuplicateFriendshipException("Friendship already exists between these users");
+                return Optional.empty();
             }
 
-            return result.getFirst();
+            return Optional.of(result.getFirst());
         } catch (DataIntegrityViolationException ex) {
             if (ex.getMostSpecificCause() instanceof PSQLException pgException) {
                 var serverError = pgException.getServerErrorMessage();
@@ -82,7 +82,7 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public FindFriendshipsResponse findFriendships(FindFriendshipsRequest request) throws DomainException {
+    public FindFriendshipsResponse findFriendships(FindFriendshipsRequest request) {
         try {
             return new FindFriendshipsResponse(
                     jdbcTemplate.query(
@@ -102,7 +102,7 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public void deleteFriendship(DeleteFriendshipRequest request) throws DomainException {
+    public void deleteFriendship(DeleteFriendshipRequest request) {
         boolean isFirstSmaller = request.firstUserId().toString()
                 .compareTo(request.secondUserId().toString()) < 0;
         UUID firstUserId = isFirstSmaller ? request.firstUserId() : request.secondUserId();

@@ -46,7 +46,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
         UPDATE offer_friendships
         SET status = ?,
             updated_at = ?
-        WHERE id = ?
+        WHERE id = ? AND status = 'PENDING'
     """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -58,7 +58,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
     @Override
     public CreateOfferFriendshipResponse createOfferFriendship(
             CreateOfferFriendshipRequest request
-    ) throws DomainException {
+    ) {
         UUID offerFriendshipId = UUID.randomUUID();
         try {
             return jdbcTemplate.queryForObject(
@@ -96,8 +96,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
     }
 
     @Override
-    public FindIncomingOfferFriendshipsResponse findIncomingOfferFriendships(FindOfferFriendshipsRequest request)
-            throws DomainException {
+    public FindIncomingOfferFriendshipsResponse findIncomingOfferFriendships(FindOfferFriendshipsRequest request) {
         try {
             return new FindIncomingOfferFriendshipsResponse(
                     jdbcTemplate.query(
@@ -115,8 +114,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
     }
 
     @Override
-    public FindOutgoingOfferFriendshipsResponse findOutgoingOfferFriendships(FindOfferFriendshipsRequest request)
-            throws DomainException {
+    public FindOutgoingOfferFriendshipsResponse findOutgoingOfferFriendships(FindOfferFriendshipsRequest request) {
         try {
             return new FindOutgoingOfferFriendshipsResponse(
                     jdbcTemplate.query(
@@ -134,8 +132,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
     }
 
     @Override
-    public FindByIdResponse findById(FindByIdRequest request)
-            throws DomainException {
+    public FindByIdResponse findById(FindByIdRequest request) {
         try {
             return jdbcTemplate.queryForObject(
                             SELECT_OFFER_BY_ID,
@@ -155,7 +152,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
     }
 
     @Override
-    public boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status) throws DomainException {
+    public boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status) {
         try {
             int rowsAffected = jdbcTemplate.update(
                     UPDATE_STATUS,

@@ -4,11 +4,12 @@ import ru.job4j.socialmediaapi.exception.DomainException;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface FriendshipRepository {
 
-    CreateFriendshipResponse createFriendship(CreateFriendshipRequest requestCreate)
+    Optional<CreateFriendshipResponse> createFriendship(CreateFriendshipRequest requestCreate)
             throws DomainException;
 
     FindFriendshipsResponse findFriendships(FindFriendshipsRequest request) throws DomainException;

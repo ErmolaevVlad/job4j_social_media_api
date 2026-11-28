@@ -29,9 +29,10 @@ public class OfferFriendshipController implements OfferFriendshipApi {
     @Override
     public ResponseEntity<AcceptOfferFriendshipResponse> acceptOfferFriendship(
             AcceptOfferFriendshipRequest request) {
-        var result = offerFriendshipService.acceptOfferFriendship(request);
-        var response = offerFriendshipPresenter.presentAcceptOfferFriendshipResponse(result);
-        return ResponseEntity.ok(response);
+        return offerFriendshipService.acceptOfferFriendship(request)
+                .map(offerFriendshipPresenter::presentAcceptOfferFriendshipResponse)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @Override
