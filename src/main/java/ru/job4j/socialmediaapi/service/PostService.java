@@ -1,6 +1,7 @@
 package ru.job4j.socialmediaapi.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import ru.job4j.socialmediaapi.controller.dto.CreatePostRequest;
 import ru.job4j.socialmediaapi.exception.PostNotFoundException;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
+@Profile("local")
 @RequiredArgsConstructor
 public class PostService {
 

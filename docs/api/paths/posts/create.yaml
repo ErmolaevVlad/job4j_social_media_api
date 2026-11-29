@@ -66,7 +66,7 @@ post:
                 type: string
                 format: date-time
     '400':
-      description: Некорректные вхдные данные
+      description: Некорректные входные данные
       content:
         application/problem+json:
           schema:

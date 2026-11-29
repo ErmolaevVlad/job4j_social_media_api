@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = "app.local.current-user-id=11111111-1111-1111-1111-111111111111")
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
-class PostControllerApiE2ETest {
+class PostControllerApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
