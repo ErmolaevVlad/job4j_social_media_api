@@ -47,8 +47,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate)
-            throws DomainException {
+    public CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate) {
         try {
             return jdbcTemplate.queryForObject(
                     CREATE,
@@ -86,8 +85,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public FindFollowersResponse findFollowers(FindUserRequest request)
-            throws DomainException {
+    public FindFollowersResponse findFollowers(FindUserRequest request) {
         try {
             return new FindFollowersResponse(
                     jdbcTemplate.query(
@@ -105,7 +103,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public FindSubscriptionsResponse findSubscriptions(FindUserRequest request) throws DomainException {
+    public FindSubscriptionsResponse findSubscriptions(FindUserRequest request) {
         try {
             return new FindSubscriptionsResponse(
                     jdbcTemplate.query(
@@ -123,7 +121,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public void deleteSubscription(DeleteSubscriptionRequest request) throws DomainException {
+    public void deleteSubscription(DeleteSubscriptionRequest request) {
         try {
             int rowsAffected = jdbcTemplate.update(
                     DELETE,

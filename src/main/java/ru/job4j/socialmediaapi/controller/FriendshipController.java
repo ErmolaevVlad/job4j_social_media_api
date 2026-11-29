@@ -7,6 +7,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.FriendshipsApi;
 import ru.job4j.socialmediaapi.controller.dto.FindFriendshipsResponse;
+import ru.job4j.socialmediaapi.controller.presenters.FriendshipPresenter;
 import ru.job4j.socialmediaapi.service.FriendshipService;
 
 import java.util.UUID;

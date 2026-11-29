@@ -1,22 +1,20 @@
 package ru.job4j.socialmediaapi.repository;
 
-import ru.job4j.socialmediaapi.exception.DomainException;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface PostRepository {
-    CreatePostResponse createPost(CreatePostRequest request) throws DomainException;
+    CreatePostResponse createPost(CreatePostRequest request);
 
-    Optional<FindPostResponse> findById(FindPostRequest request) throws DomainException;
+    Optional<FindPostResponse> findById(FindPostRequest request);
 
-    FindAllActivePostsResponse findAllPublished() throws DomainException;
+    FindAllActivePostsResponse findAllPublished();
 
-    UpdatePostResponse update(UpdatePostRequest request) throws DomainException;
+    UpdatePostResponse update(UpdatePostRequest request);
 
-    DeletePostResponse delete(DeletePostRequest request) throws DomainException;
+    DeletePostResponse delete(DeletePostRequest request);
 
 
     record CreatePostRequest(

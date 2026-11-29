@@ -59,7 +59,7 @@ public class JdbcPostRepository implements PostRepository {
     }
 
     @Override
-    public CreatePostResponse createPost(CreatePostRequest request) throws DomainException {
+    public CreatePostResponse createPost(CreatePostRequest request) {
         try {
             return jdbcTemplate.queryForObject(
                     CREATE_POST,
@@ -86,7 +86,7 @@ public class JdbcPostRepository implements PostRepository {
     }
 
     @Override
-    public Optional<FindPostResponse> findById(FindPostRequest request) throws DomainException {
+    public Optional<FindPostResponse> findById(FindPostRequest request) {
         try {
             FindPostResponse response = jdbcTemplate.queryForObject(
                     FIND_BY_ID,
@@ -110,7 +110,7 @@ public class JdbcPostRepository implements PostRepository {
     }
 
     @Override
-    public FindAllActivePostsResponse findAllPublished() throws DomainException {
+    public FindAllActivePostsResponse findAllPublished() {
         try {
             var posts = jdbcTemplate.query(
                     FIND_ALL_PUBLISHED,
@@ -131,7 +131,7 @@ public class JdbcPostRepository implements PostRepository {
     }
 
     @Override
-    public UpdatePostResponse update(UpdatePostRequest request) throws DomainException {
+    public UpdatePostResponse update(UpdatePostRequest request) {
         try {
             int rowsAffected = jdbcTemplate.update(
                     UPDATE_POST,
@@ -149,7 +149,7 @@ public class JdbcPostRepository implements PostRepository {
     }
 
     @Override
-    public DeletePostResponse delete(DeletePostRequest request) throws DomainException {
+    public DeletePostResponse delete(DeletePostRequest request) {
         try {
             int rowsAffected = jdbcTemplate.update(
                     SOFT_DELETE_POST,

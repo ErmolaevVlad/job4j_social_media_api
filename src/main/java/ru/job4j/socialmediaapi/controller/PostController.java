@@ -9,6 +9,7 @@ import ru.job4j.socialmediaapi.controller.api.PostsApi;
 import ru.job4j.socialmediaapi.controller.dto.CreatePostRequest;
 import ru.job4j.socialmediaapi.controller.dto.CreatePostResponse;
 import ru.job4j.socialmediaapi.controller.dto.GetPostResponse;
+import ru.job4j.socialmediaapi.controller.presenters.PostPresenter;
 import ru.job4j.socialmediaapi.service.PostService;
 
 import java.net.URI;

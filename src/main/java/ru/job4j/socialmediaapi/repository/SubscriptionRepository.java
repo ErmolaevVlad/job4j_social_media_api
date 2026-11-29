@@ -1,20 +1,18 @@
 package ru.job4j.socialmediaapi.repository;
 
-import ru.job4j.socialmediaapi.exception.DomainException;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 public interface SubscriptionRepository {
 
-    FindFollowersResponse findFollowers(FindUserRequest request) throws DomainException;
+    FindFollowersResponse findFollowers(FindUserRequest request);
 
-    FindSubscriptionsResponse findSubscriptions(FindUserRequest request) throws DomainException;
+    FindSubscriptionsResponse findSubscriptions(FindUserRequest request);
 
-    CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate) throws DomainException;
+    CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate);
 
-    void deleteSubscription(DeleteSubscriptionRequest requestDelete) throws DomainException;
+    void deleteSubscription(DeleteSubscriptionRequest requestDelete);
 
     record CreateFollowerRequest(
             UUID id,

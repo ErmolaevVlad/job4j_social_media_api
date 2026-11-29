@@ -33,7 +33,7 @@ public class JdbcFeedRepository implements FeedRepository {
     }
 
     @Override
-    public FindFeedResponse findUserFeed(FindFeedRequest request) throws DomainException {
+    public FindFeedResponse findUserFeed(FindFeedRequest request) {
         try {
             List<FeedPostInfo> posts = jdbcTemplate.query(
                     SELECT_FEED,

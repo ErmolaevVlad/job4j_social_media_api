@@ -10,6 +10,7 @@ import ru.job4j.socialmediaapi.controller.api.SubscriptionsApi;
 import ru.job4j.socialmediaapi.controller.dto.CreateFollowerResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindFollowersResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindSubscriptionsResponse;
+import ru.job4j.socialmediaapi.controller.presenters.SubscriptionPresenter;
 import ru.job4j.socialmediaapi.service.SubscriptionService;
 
 import java.util.UUID;

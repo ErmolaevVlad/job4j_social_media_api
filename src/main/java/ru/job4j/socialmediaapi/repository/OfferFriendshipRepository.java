@@ -1,7 +1,5 @@
 package ru.job4j.socialmediaapi.repository;
 
-import ru.job4j.socialmediaapi.exception.DomainException;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -9,19 +7,19 @@ import java.util.UUID;
 public interface OfferFriendshipRepository {
     CreateOfferFriendshipResponse createOfferFriendship(
             CreateOfferFriendshipRequest request
-    ) throws DomainException;
+    );
 
     FindIncomingOfferFriendshipsResponse findIncomingOfferFriendships(
             FindOfferFriendshipsRequest request
-    ) throws DomainException;
+    );
 
     FindOutgoingOfferFriendshipsResponse findOutgoingOfferFriendships(
             FindOfferFriendshipsRequest request
-    ) throws DomainException;
+    );
 
-    FindByIdResponse findById(FindByIdRequest request) throws DomainException;
+    FindByIdResponse findById(FindByIdRequest request);
 
-    boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status) throws DomainException;
+    boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status);
 
     record CreateOfferFriendshipRequest(
             UUID fromUserId,

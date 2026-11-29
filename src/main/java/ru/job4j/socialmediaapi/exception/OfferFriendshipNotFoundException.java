@@ -1,6 +1,6 @@
 package ru.job4j.socialmediaapi.exception;
 
-public class OfferFriendshipNotFoundException extends RuntimeException {
+public class OfferFriendshipNotFoundException extends DomainException {
     public OfferFriendshipNotFoundException(String message) {
         super(message);
     }

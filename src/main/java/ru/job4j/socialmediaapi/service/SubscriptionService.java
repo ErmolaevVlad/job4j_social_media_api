@@ -17,7 +17,7 @@ public class SubscriptionService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public SubscriptionRepository.CreateFollowerResponse createFollower(UUID follower, UUID targetUserId) throws DomainException {
+    public SubscriptionRepository.CreateFollowerResponse createFollower(UUID follower, UUID targetUserId) {
         SubscriptionRepository.CreateFollowerRequest createFollowerRequest = new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(),
                 follower,
@@ -28,18 +28,18 @@ public class SubscriptionService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteSubscription(UUID follower, UUID targetUserId) throws DomainException {
+    public void deleteSubscription(UUID follower, UUID targetUserId) {
         var request = new SubscriptionRepository.DeleteSubscriptionRequest(follower, targetUserId);
         subscriptionRepository.deleteSubscription(request);
     }
 
     @Transactional(readOnly = true)
-    public SubscriptionRepository.FindFollowersResponse findFollowers(UUID userId) throws DomainException {
+    public SubscriptionRepository.FindFollowersResponse findFollowers(UUID userId) {
         return subscriptionRepository.findFollowers(new SubscriptionRepository.FindUserRequest(userId));
     }
 
     @Transactional(readOnly = true)
-    public SubscriptionRepository.FindSubscriptionsResponse findSubscriptions(UUID userId) throws DomainException {
+    public SubscriptionRepository.FindSubscriptionsResponse findSubscriptions(UUID userId) {
         return subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(userId));
     }
 }

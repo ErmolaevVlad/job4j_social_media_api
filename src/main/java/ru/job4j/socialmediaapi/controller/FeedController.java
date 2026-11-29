@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import ru.job4j.socialmediaapi.controller.api.FeedApi;
 import ru.job4j.socialmediaapi.controller.dto.FeedPageResponse;
+import ru.job4j.socialmediaapi.controller.presenters.FeedPresenter;
 import ru.job4j.socialmediaapi.service.FeedService;
 
 @RestController

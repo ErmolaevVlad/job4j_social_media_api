@@ -1,14 +1,12 @@
 package ru.job4j.socialmediaapi.repository;
 
-import ru.job4j.socialmediaapi.exception.DomainException;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 public interface FeedRepository {
 
-    FindFeedResponse findUserFeed(FindFeedRequest request) throws DomainException;
+    FindFeedResponse findUserFeed(FindFeedRequest request);
 
     record FindFeedRequest(
             UUID userId,
