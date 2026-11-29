@@ -57,6 +57,7 @@ components:
         - FRIEND_REQUEST_NOT_FOUND
         - USER_NOT_FOUND
         - CANNOT_SUBSCRIBE_TO_SELF
+        - POST_NOT_FOUND
     ApiErrorResponse:
       type: object
       required: [ status, detail, code ]

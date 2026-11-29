@@ -1,0 +1,39 @@
+package ru.job4j.socialmediaapi.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import ru.job4j.socialmediaapi.controller.dto.CreatePostRequest;
+import ru.job4j.socialmediaapi.exception.PostNotFoundException;
+import ru.job4j.socialmediaapi.port.CurrentUserProvider;
+import ru.job4j.socialmediaapi.repository.JdbcPostRepository;
+import ru.job4j.socialmediaapi.repository.PostRepository;
+import ru.job4j.socialmediaapi.repository.PostStatus;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class PostService {
+
+    private final JdbcPostRepository jdbcPostRepository;
+    private final CurrentUserProvider currentUserProvider;
+
+    public PostRepository.CreatePostResponse createPost(CreatePostRequest request) {
+        var createPostRequest = new PostRepository.CreatePostRequest(
+                UUID.randomUUID(),
+                currentUserProvider.currentUserId(),
+                request.getTitle(),
+                request.getContent(),
+                PostStatus.PUBLISHED,
+                Instant.now(),
+                Instant.now()
+        );
+        return jdbcPostRepository.createPost(createPostRequest);
+    }
+
+    public PostRepository.FindPostResponse getPostById(UUID id) {
+        return jdbcPostRepository.findById(new PostRepository.FindPostRequest(id))
+                .orElseThrow(() -> new PostNotFoundException("Post not found with ID: " + id));
+    }
+}

@@ -13,7 +13,7 @@ public interface FeedRepository {
     record FindFeedRequest(
             UUID userId,
             int limit,
-            int offset
+            long offset
     ) {
     }
 

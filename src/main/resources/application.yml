@@ -7,3 +7,6 @@ spring:
     password: ${DB_PASSWORD:password}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+app:
+  local:
+    current-user-id: 11111111-1111-1111-1111-111111111111
