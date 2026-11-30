@@ -13,6 +13,15 @@ get:
     - Posts
   summary: Получить публикацию по ID
   operationId: getPostById
+  parameters:
+    - name: postId
+      in: path
+      required: true
+      description: Идентификатор публикации
+      schema:
+        type: string
+        format: uuid
+        example: "99999999-9999-9999-9999-999999999999"
   responses:
     '200':
       description: Публикация успешно получена

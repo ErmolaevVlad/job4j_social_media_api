@@ -10,3 +10,10 @@ spring:
 app:
   local:
     current-user-id: 11111111-1111-1111-1111-111111111111
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /openapi/openapi.yaml
+    disable-swagger-default-url: true
+    try-it-out-enabled: true
+    enabled: ${SWAGGER_UI_ENABLED:true}
