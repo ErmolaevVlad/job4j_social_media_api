@@ -89,7 +89,6 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 AcceptOfferFriendshipResponse.class,
                 String.class
         );
-        System.out.println("ОТВЕТ СЕРВЕРА: " + response.getBody());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
