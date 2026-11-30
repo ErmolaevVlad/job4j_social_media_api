@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Social Media API
+  version: 1.0.0
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/friend-requests/accept:
+    $ref: './paths/friend-request/accept.yaml'
+  /api/friend-requests/incoming:
+    $ref: './paths/friend-request/incoming.yaml'
+  /api/friend-requests/outgoing:
+    $ref: './paths/friend-request/outgoing.yaml'
+  /api/friend-requests/reject:
+    $ref: './paths/friend-request/reject.yaml'
+  /api/friend-requests/create:
+    $ref: './paths/friend-request/create.yaml'
+  /api/friends/{friendId}:
+    $ref: './paths/friends/delete.yaml'
+  /api/friends/friends:
+    $ref: './paths/friends/friends.yaml'
+  /api/subscriptions/followers:
+    $ref: './paths/subscriptions/followers.yaml'
+  /api/subscriptions/subscribe/{targetUserId}:
+    $ref: './paths/subscriptions/subscribe.yaml'
+  /api/subscriptions/subscriptions:
+    $ref: './paths/subscriptions/subscriptions.yaml'
+  /api/subscriptions/unsubscribe/{targetUserId}:
+    $ref: './paths/subscriptions/unsubscribe.yaml'
+  /api/posts:
+    $ref: './paths/posts/create.yaml'
+  /api/posts/{postId}:
+    $ref: './paths/posts/by-id.yaml'
+  /api/users/{userId}/posts:
+    $ref: './paths/posts/by-user.yaml'
+  /api/feed:
+    $ref: './paths/feed/get.yaml'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiErrorCode:
+      type: string
+      enum:
+        - SELF_FRIEND_REQUEST
+        - FRIEND_REQUEST_REJECTED
+        - FRIEND_REQUEST_ACCEPTED
+        - MALFORMED_JSON
+        - VALIDATION_ERROR
+        - ACCESS_DENIED
+        - FRIEND_REQUEST_NOT_FOUND
+        - USER_NOT_FOUND
+        - CANNOT_SUBSCRIBE_TO_SELF
+        - POST_NOT_FOUND
+    ApiErrorResponse:
+      type: object
+      required: [ status, detail, code ]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          $ref: '#/components/schemas/ApiErrorCode'
+        violations:
+          type: array
+          items:
+            type: object
+            required: [ field, message ]
+            properties:
+              field:
+                type: string
+              message:
+                type: string

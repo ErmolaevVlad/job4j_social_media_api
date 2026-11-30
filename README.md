@@ -93,9 +93,18 @@ H2 отличается от PostgreSQL синтаксисом и поведен
 [Ссылка](./docs/api/openapi-single.yaml)
 
 ### Краткое описание индексов
-idx_offer_friendships_incoming - для получения входящих предложений 
-idx_offer_friendships_outgoing - для получения исходящих предложений
-idx_friendships_first_user - для поиска друзей, у которых ID больше чем у текущего пользователя
-idx_friendships_second_user - для поиска друзей, у которых ID меньше чем у текущего пользователя
-idx_subscriptions_follower - для получения подписок пользователя
+idx_offer_friendships_incoming - для получения входящих предложений  
+idx_offer_friendships_outgoing - для получения исходящих предложений  
+idx_friendships_first_user - для поиска друзей, у которых ID больше чем у текущего пользователя  
+idx_friendships_second_user - для поиска друзей, у которых ID меньше чем у текущего пользователя  
+idx_subscriptions_follower - для получения подписок пользователя  
 idx_subscriptions_followed - для получения подписчиков пользователя
+
+### Заметка по генерации Java-клиента (Social Media API)
+
+* **Версия контракта:** `1.0.0`
+* **Сгенерированный класс API:** `OfferFriendshipApi`
+* **Метод создания заявки:** `createOfferFriendship`
+* **Коды из `ApiErrorCode` (для различения ответов `409 Conflict`):**
+    * **Отклонённая заявка:** `FRIEND_REQUEST_REJECTED`
+    * **Заявка самому себе:** `SELF_FRIEND_REQUEST`
