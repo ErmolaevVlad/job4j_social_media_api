@@ -12,48 +12,44 @@ import ru.job4j.socialmediaapi.controller.dto.ApiErrorCode;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private record Violation(String field, String message) {
-    }
-
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ProblemDetail handleUnreadableJson() {
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST, "Не удалось прочитать JSON запроса.");
-        problem.setProperty("code", ApiErrorCode.MALFORMED_JSON.getValue());
-        return problem;
+    public ProblemDetail handleUnreadableJson() {
+        return ProblemDetails.of(
+                HttpStatus.BAD_REQUEST,
+                "Не удалось прочитать JSON запроса.",
+                ApiErrorCode.MALFORMED_JSON
+        );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail handleArgumentNotValid(MethodArgumentNotValidException ex) {
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Ошибка валидации запроса"
-        );
-        problem.setProperty("code", ApiErrorCode.VALIDATION_ERROR.getValue());
+    public ProblemDetail handleArgumentNotValid(MethodArgumentNotValidException ex) {
         var violations = ex.getBindingResult().getFieldErrors().stream()
-                .map(err -> new Violation(err.getField(), err.getDefaultMessage()))
+                .map(err -> new ProblemDetails.Violation(err.getField(), err.getDefaultMessage()))
                 .toList();
 
-        problem.setProperty("violations", violations);
-        return problem;
+        return ProblemDetails.of(
+                HttpStatus.BAD_REQUEST,
+                "Ошибка валидации запроса",
+                ApiErrorCode.VALIDATION_ERROR,
+                violations
+        );
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Ошибка валидации параметров запроса"
-        );
-        problem.setProperty("code", ApiErrorCode.VALIDATION_ERROR.getValue());
         var violations = ex.getConstraintViolations().stream()
-                .map(v -> new Violation(
+                .map(v -> new ProblemDetails.Violation(
                         extractFieldName(v.getPropertyPath().toString()),
                         v.getMessage()
                 ))
                 .toList();
 
-        problem.setProperty("violations", violations);
-        return problem;
+        return ProblemDetails.of(
+                HttpStatus.BAD_REQUEST,
+                "Ошибка валидации параметров запроса",
+                ApiErrorCode.VALIDATION_ERROR,
+                violations
+        );
     }
 
     private String extractFieldName(String propertyPath) {

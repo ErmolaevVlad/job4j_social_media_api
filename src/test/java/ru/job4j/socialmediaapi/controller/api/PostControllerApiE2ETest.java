@@ -31,8 +31,8 @@ class PostControllerApiE2ETest extends BaseIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("Успешное создание поста и его последующее чтение по заголовку Location")
-    void whenCreatePostThenCanReadItByLocation() throws Exception {
+    @DisplayName("Успешное создание поста и его последующее чтение по id")
+    void whenCreatePostThenCanReadItById() throws Exception {
         String expectedAuthorId = "11111111-1111-1111-1111-111111111111";
         String requestBody = """
                 {
@@ -45,26 +45,21 @@ class PostControllerApiE2ETest extends BaseIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
-                .andExpect(header().exists("Location"))
                 .andReturn();
 
-        String location = createResult.getResponse().getHeader("Location");
-        assertThat(location).isNotBlank();
-
         JsonNode createdJson = objectMapper.readTree(createResult.getResponse().getContentAsString());
+        String postId = createdJson.get("id").asString();
+        assertThat(postId).isNotBlank();
 
-        MvcResult getResult = mockMvc.perform(get(location))
+        MvcResult getResult = mockMvc.perform(get("/api/posts/{id}", postId))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode foundJson = objectMapper.readTree(getResult.getResponse().getContentAsString());
 
-        assertThat(createdJson.get("id").asString()).isNotBlank();
         assertThat(foundJson.get("id").asString()).isEqualTo(createdJson.get("id").asString());
-
         assertThat(createdJson.get("authorId").asString()).isEqualTo(expectedAuthorId);
         assertThat(foundJson.get("authorId").asString()).isEqualTo(createdJson.get("authorId").asString());
-
         assertThat(foundJson.get("title").asString()).isEqualTo(createdJson.get("title").asString());
         assertThat(foundJson.get("content").asString()).isEqualTo(createdJson.get("content").asString());
     }

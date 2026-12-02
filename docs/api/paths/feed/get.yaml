@@ -2,7 +2,7 @@ get:
   tags:
     - Feed
   summary: Получить ленту публикаций текущего пользователя
-  operationId: getCurrentUserFeed
+  operationId: getFeed
   parameters:
     - name: page
       in: query

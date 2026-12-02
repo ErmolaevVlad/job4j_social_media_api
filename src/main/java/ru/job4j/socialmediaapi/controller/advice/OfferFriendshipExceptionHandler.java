@@ -14,12 +14,12 @@ public class OfferFriendshipExceptionHandler {
 
     @ExceptionHandler(SelfFriendshipException.class)
     public ProblemDetail handleSelfFriendship(SelfFriendshipException ex) {
-        return problem(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.SELF_FRIEND_REQUEST);
+        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.SELF_FRIEND_REQUEST);
     }
 
     @ExceptionHandler(OfferFriendshipNotFoundException.class)
     public ProblemDetail handleOfferFriendshipNotFound(OfferFriendshipNotFoundException ex) {
-        return problem(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_NOT_FOUND);
+        return ProblemDetails.of(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_NOT_FOUND);
     }
 
     @ExceptionHandler({
@@ -27,7 +27,7 @@ public class OfferFriendshipExceptionHandler {
             OfferFriendshipAlreadyRejectedException.class
     })
     public ProblemDetail handleRejectedOrProcessed(RuntimeException ex) {
-        return problem(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_REJECTED);
+        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_REJECTED);
     }
 
     @ExceptionHandler({
@@ -37,12 +37,5 @@ public class OfferFriendshipExceptionHandler {
     })
     public ResponseEntity<Void> handleNoContent() {
         return ResponseEntity.noContent().build();
-    }
-
-    private ProblemDetail problem(HttpStatus status,
-                                  String detail, ApiErrorCode code) {
-        var problem = ProblemDetail.forStatusAndDetail(status, detail);
-        problem.setProperty("code", code.getValue());
-        return problem;
     }
 }

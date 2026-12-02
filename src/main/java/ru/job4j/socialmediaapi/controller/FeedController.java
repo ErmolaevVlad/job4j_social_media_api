@@ -18,7 +18,7 @@ public class FeedController implements FeedApi {
     private final FeedPresenter feedPresenter;
 
     @Override
-    public ResponseEntity<FeedPageResponse> getCurrentUserFeed(Integer page, Integer size) {
+    public ResponseEntity<FeedPageResponse> getFeed(Integer page, Integer size) {
         var result = feedService.getCurrentUserFeed(page, size);
         var response = feedPresenter.presentFeedPageResponse(result, page, size);
         return ResponseEntity.ok(response);

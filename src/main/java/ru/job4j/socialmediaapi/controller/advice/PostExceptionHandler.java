@@ -13,13 +13,6 @@ public class PostExceptionHandler {
 
     @ExceptionHandler(PostNotFoundException.class)
     public ProblemDetail handlePostNotFound(PostNotFoundException ex) {
-        return problem(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.POST_NOT_FOUND);
-    }
-
-    private ProblemDetail problem(HttpStatus status,
-                                  String detail, ApiErrorCode code) {
-        var problem = ProblemDetail.forStatusAndDetail(status, detail);
-        problem.setProperty("code", code.getValue());
-        return problem;
+        return ProblemDetails.of(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.POST_NOT_FOUND);
     }
 }
