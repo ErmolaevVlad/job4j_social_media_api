@@ -11,6 +11,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.ActiveProfiles;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Disabled
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
+@ActiveProfiles("local")
 class FriendshipsApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
@@ -33,8 +35,8 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Успех - получение списка друзей")
     void whenFindFriendshipsThenReturnList() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
+        var fromUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        var toUserId =  UUID.fromString("22222222-2222-2222-2222-222222222222");
         createFriendshipBetween(fromUserId, toUserId);
 
         var headers = new HttpHeaders();
@@ -74,7 +76,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
     @DisplayName("Успех - удаление пользователя из друзей")
     void whenDeleteFriendshipThenReturn204AndRemoveFromDb() {
         var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
+        var toUserId =  UUID.randomUUID();
         createFriendshipBetween(fromUserId, toUserId);
 
         var headers = new HttpHeaders();
@@ -171,9 +173,12 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
 
         var acceptRequest = new AcceptOfferFriendshipRequest()
                 .requestId(responseCreate.getBody().getId());
-        var responseAccept = restTemplate.postForEntity(
+        var headers = new HttpHeaders();
+        headers.set("X-User-Id", toUserId.toString());
+        var responseAccept = restTemplate.exchange(
                 "/api/friend-requests/accept",
-                acceptRequest,
+                HttpMethod.POST,
+                new HttpEntity<>(acceptRequest, headers),
                 AcceptOfferFriendshipResponse.class
         );
         assertThat(responseAccept.getStatusCode()).isEqualTo(HttpStatus.OK);
