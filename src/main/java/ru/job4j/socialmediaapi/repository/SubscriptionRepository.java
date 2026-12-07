@@ -43,6 +43,7 @@ public interface SubscriptionRepository {
     }
 
     record UserInfo(
+            UUID id,
             UUID follower_id,
             Instant createdAt
     ) {

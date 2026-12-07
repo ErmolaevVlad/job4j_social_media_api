@@ -38,4 +38,9 @@ public class OfferFriendshipExceptionHandler {
     public ResponseEntity<Void> handleNoContent() {
         return ResponseEntity.noContent().build();
     }
+
+    @ExceptionHandler(FriendRequestActorMismatchException.class)
+    public ProblemDetail handleFriendRequestActorMismatch(FriendRequestActorMismatchException ex) {
+        return ProblemDetails.of(HttpStatus.FORBIDDEN, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_ACTOR_MISMATCH);
+    }
 }

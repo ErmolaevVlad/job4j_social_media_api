@@ -57,7 +57,7 @@ class JdbcSubscriptionRepositoryTest {
         var user = new SubscriptionRepository.FindUserRequest(FOLLOWED);
         var rsl = subscriptionRepository.findFollowers(user);
         var expected = new SubscriptionRepository.FindFollowersResponse(
-                List.of(new SubscriptionRepository.UserInfo(FOLLOWER, FIXED_NOW)));
+                List.of(new SubscriptionRepository.UserInfo(id, FOLLOWER, FIXED_NOW)));
         assertThat(rsl).isEqualTo(expected);
     }
 
@@ -69,7 +69,7 @@ class JdbcSubscriptionRepositoryTest {
         var user = new SubscriptionRepository.FindUserRequest(FOLLOWER);
         var rsl = subscriptionRepository.findSubscriptions(user);
         var expected = new SubscriptionRepository.FindSubscriptionsResponse(
-                List.of(new SubscriptionRepository.UserInfo(FOLLOWED, FIXED_NOW)));
+                List.of(new SubscriptionRepository.UserInfo(id, FOLLOWED, FIXED_NOW)));
         assertThat(rsl).isEqualTo(expected);
     }
 

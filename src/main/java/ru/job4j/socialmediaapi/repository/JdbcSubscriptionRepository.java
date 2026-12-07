@@ -28,7 +28,8 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
         """;
 
     private static final String SELECT_FOLLOWERS = """
-            SELECT follower_id,
+            SELECT id,
+                   follower_id,
                    created_at
             FROM subscriptions
             WHERE followed_id = ?
@@ -36,7 +37,8 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
             """;
 
     private static final String SELECT_SUBSCRIPTIONS = """
-            SELECT followed_id,
+            SELECT id,
+                   followed_id,
                    created_at
             FROM subscriptions
             WHERE follower_id = ?
@@ -122,6 +124,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                     jdbcTemplate.query(
                             SELECT_FOLLOWERS,
                             (resultSet, rowNum) -> new UserInfo(
+                                    resultSet.getObject("id", java.util.UUID.class),
                                     resultSet.getObject("follower_id", java.util.UUID.class),
                                     resultSet.getTimestamp("created_at").toInstant()
                             ),
@@ -140,6 +143,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                     jdbcTemplate.query(
                             SELECT_SUBSCRIPTIONS,
                             (resultSet, rowNum) -> new UserInfo(
+                                    resultSet.getObject("id", java.util.UUID.class),
                                     resultSet.getObject("followed_id", java.util.UUID.class),
                                     resultSet.getTimestamp("created_at").toInstant()
                             ),

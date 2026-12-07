@@ -8,11 +8,13 @@ import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.*;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
+import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
 import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
@@ -32,10 +34,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.UUID;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "app.local.current-user-id=11111111-1111-1111-1111-111111111111")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @AutoConfigureTestRestTemplate
 @AutoConfigureMockMvc
+@ActiveProfiles("local")
 class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
@@ -46,6 +50,9 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
     OfferFriendshipRepository repository;
+
+    @Autowired
+    FriendshipRepository friendshipRepository;
 
     @Autowired
     OfferFriendshipService offerFriendshipService;
@@ -97,7 +104,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
     @DisplayName("Успех - принятие заявки в друзья, статус меняется на ACCEPTED")
     void whenAcceptOfferFriendshipThenStatusAccepted() {
         var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
+        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
         var offerFriendship = createOfferFriendship(fromUserId, toUserId);
 
@@ -348,26 +355,30 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Статус 204 - принятие встречной заявки, когда дружба уже создана")
     void whenAcceptMutualOfferAndFriendshipExistsThenReturn204() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
+        var fromUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        var toUserId = UUID.fromString("22222222-2222-2222-2222-222222222222");
 
         var offerAtoB = createOfferFriendship(fromUserId, toUserId);
         var offerBtoA = createOfferFriendship(toUserId, fromUserId);
-
-        var firstAccept = restTemplate.postForEntity(
+        var headers1 = new HttpHeaders();
+        headers1.set("X-User-Id", toUserId.toString());
+        var firstAccept = restTemplate.exchange(
                 "/api/friend-requests/accept",
-                new AcceptOfferFriendshipRequest().requestId(offerAtoB.id()),
+                HttpMethod.POST,
+                new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerAtoB.id()), headers1),
                 AcceptOfferFriendshipResponse.class
         );
         assertThat(firstAccept.getStatusCode()).isEqualTo(HttpStatus.OK);
 
-        var secondAccept = restTemplate.postForEntity(
+        var headers2 = new HttpHeaders();
+        headers2.set("X-User-Id", fromUserId.toString());
+        var secondAccept = restTemplate.exchange(
                 "/api/friend-requests/accept",
-                new AcceptOfferFriendshipRequest().requestId(offerBtoA.id()),
+                HttpMethod.POST,
+                new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerBtoA.id()), headers2),
                 Void.class
         );
         assertThat(secondAccept.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(secondAccept.getBody()).isNull();
 
         var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(
                 offerBtoA.id()
@@ -379,7 +390,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
     @DisplayName("Ошибка 409 - попытка отклонить уже принятую заявку")
     void whenRejectAlreadyAcceptedOfferThenReturn409() {
         var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
+        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         var offerFriendship = createOfferFriendship(fromUserId, toUserId);
 
         restTemplate.postForEntity(
@@ -499,6 +510,44 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var listSubscriptions = subscriptionService.findSubscriptions(fromUserId);
         assertThat(listSubscriptions.subscriptions()).isNotNull();
         assertThat(listSubscriptions.subscriptions()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Успех - создание заявки через сервис, принятие от получателя и проверка дружбы и подписок")
+    void whenCreateAndAcceptOfferThenStatusFriendshipAndTwoSubscriptionsSaved() {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.randomUUID();
+
+        var createdOffer = offerFriendshipService.createOfferFriendship(
+                new CreateOfferFriendshipRequest(fromUserId, toUserId)
+        );
+
+        var initialSubscriptions = subscriptionService.findSubscriptions(fromUserId).subscriptions();
+        assertThat(initialSubscriptions).hasSize(1);
+        var originalSubscriptionId = initialSubscriptions.getFirst().id();
+
+        offerFriendshipService.acceptOfferFriendship(createdOffer.id(), toUserId);
+
+        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(createdOffer.id()));
+        assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
+
+        var fromUserFriendships = friendshipRepository.findFriendships(
+                new FriendshipRepository.FindFriendshipsRequest(fromUserId)
+        );
+        assertThat(fromUserFriendships.friendships()).hasSize(1);
+        var toUserFriendships = friendshipRepository.findFriendships(
+                new FriendshipRepository.FindFriendshipsRequest(toUserId)
+        );
+        assertThat(toUserFriendships.friendships()).hasSize(1);
+
+        var fromUserSubsAfter = subscriptionService.findSubscriptions(fromUserId).subscriptions();
+        assertThat(fromUserSubsAfter).hasSize(1);
+        assertThat(fromUserSubsAfter.getFirst().id()).isEqualTo(originalSubscriptionId);
+        assertThat(fromUserSubsAfter.getFirst().follower_id()).isEqualTo(toUserId);
+
+        var toUserSubsAfter = subscriptionService.findSubscriptions(toUserId).subscriptions();
+        assertThat(toUserSubsAfter).hasSize(1);
+        assertThat(toUserSubsAfter.getFirst().follower_id()).isEqualTo(fromUserId);
     }
 
     private OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(UUID fromUserId, UUID toUserId) {

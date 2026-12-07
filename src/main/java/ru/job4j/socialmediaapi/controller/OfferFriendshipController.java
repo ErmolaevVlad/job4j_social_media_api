@@ -9,6 +9,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.OfferFriendshipApi;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.controller.presenters.OfferFriendshipPresenter;
+import ru.job4j.socialmediaapi.port.CurrentUserProvider;
 import ru.job4j.socialmediaapi.service.OfferFriendshipService;
 
 import java.util.UUID;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class OfferFriendshipController implements OfferFriendshipApi {
     private final OfferFriendshipService offerFriendshipService;
     private final OfferFriendshipPresenter offerFriendshipPresenter;
+    private final CurrentUserProvider currentUserProvider;
 
     @Override
     public ResponseEntity<CreateOfferFriendshipResponse> createOfferFriendship(
@@ -30,7 +32,7 @@ public class OfferFriendshipController implements OfferFriendshipApi {
     @Override
     public ResponseEntity<AcceptOfferFriendshipResponse> acceptOfferFriendship(
             AcceptOfferFriendshipRequest request) {
-        return offerFriendshipService.acceptOfferFriendship(request)
+        return offerFriendshipService.acceptOfferFriendship(request.getRequestId(), currentUserProvider.currentUserId())
                 .map(offerFriendshipPresenter::presentAcceptOfferFriendshipResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());

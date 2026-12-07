@@ -49,13 +49,17 @@ public class OfferFriendshipService {
     }
 
     @Transactional
-    public Optional<FriendshipRepository.CreateFriendshipResponse> acceptOfferFriendship(AcceptOfferFriendshipRequest apiRequest) {
+    public Optional<FriendshipRepository.CreateFriendshipResponse> acceptOfferFriendship(UUID requestId, UUID actorId) {
         var offerFriendship = offerFriendshipRepository.findById(
-                new OfferFriendshipRepository.FindByIdRequest(apiRequest.getRequestId()));
+                new OfferFriendshipRepository.FindByIdRequest(requestId));
         if (offerFriendship.status() == FriendshipStatus.ACCEPTED) {
             throw new OfferFriendshipAlreadyAcceptException("Friendship request has already been accept");
         } else if (offerFriendship.status() == FriendshipStatus.REJECTED) {
             throw new OfferFriendshipAlreadyRejectedException("Friendship request has already been reject");
+        }
+        if (!offerFriendship.toUserId().equals(actorId)) {
+            throw new FriendRequestActorMismatchException("User %s cannot accept friendship request addressed to %s"
+                    .formatted(actorId, offerFriendship.toUserId()));
         }
         UUID user1 = offerFriendship.fromUserId();
         UUID user2 = offerFriendship.toUserId();
@@ -64,19 +68,24 @@ public class OfferFriendshipService {
         UUID firstUserId = isUser1First ? user1 : user2;
         UUID secondUserId = isUser1First ? user2 : user1;
 
+        var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+
         var createFriendshipRequest =
                 new FriendshipRepository.CreateFriendshipRequest(
                         firstUserId,
                         secondUserId,
                         offerFriendship.OfferFriendshipId(),
-                        Instant.now()
+                        now
                 );
         var accept = offerFriendshipRepository.updateStatusOfferFriendship(offerFriendship.OfferFriendshipId(),
                 FriendshipStatus.ACCEPTED);
         if (!accept) {
             throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been processed");
         }
-        return friendshipRepository.createFriendship(createFriendshipRequest);
+        var response = friendshipRepository.createFriendship(createFriendshipRequest);
+        subscriptionService.subscribeIfNotExists(user1, user2, now);
+        subscriptionService.subscribeIfNotExists(user2, user1, now);
+        return response;
     }
 
     @Transactional
