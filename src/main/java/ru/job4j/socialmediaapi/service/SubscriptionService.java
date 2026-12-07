@@ -42,4 +42,14 @@ public class SubscriptionService {
     public SubscriptionRepository.FindSubscriptionsResponse findSubscriptions(UUID userId) {
         return subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(userId));
     }
+
+    public void subscribeIfNotExists(UUID followerId, UUID followedId, Instant createdAt) {
+        var request = new SubscriptionRepository.CreateFollowerRequest(
+                UUID.randomUUID(),
+                followerId,
+                followedId,
+                createdAt
+        );
+        subscriptionRepository.createFollowerIfNotExists(request);
+    }
 }

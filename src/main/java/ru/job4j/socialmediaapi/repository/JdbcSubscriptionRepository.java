@@ -19,6 +19,14 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                       created_at
             """;
 
+    private static final String CREATE_IF_NOT_EXISTS = """
+        INSERT INTO subscriptions (
+            id, follower_id, followed_id, created_at
+        )
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT (follower_id, followed_id) DO NOTHING
+        """;
+
     private static final String SELECT_FOLLOWERS = """
             SELECT follower_id,
                    created_at
@@ -78,6 +86,29 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                                 "User " + requestCreate.follower_id() + " cannot subscribe to themselves"
                         );
                     }
+                }
+            }
+            throw new DatabaseWriteException("Unexpected data integrity violation during subscription creation", ex);
+        }
+    }
+
+    @Override
+    public void createFollowerIfNotExists(CreateFollowerRequest requestCreate) {
+        try {
+            jdbcTemplate.update(
+                    CREATE_IF_NOT_EXISTS,
+                    requestCreate.id(),
+                    requestCreate.follower_id(),
+                    requestCreate.followed_id(),
+                    java.sql.Timestamp.from(requestCreate.createdAt())
+            );
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getMostSpecificCause() instanceof PSQLException pgException) {
+                var serverError = pgException.getServerErrorMessage();
+                if (serverError != null && "chk_not_self_subscriptions".equals(serverError.getConstraint())) {
+                    throw new SelfSubscriptionException(
+                            "User " + requestCreate.follower_id() + " cannot subscribe to themselves"
+                    );
                 }
             }
             throw new DatabaseWriteException("Unexpected data integrity violation during subscription creation", ex);

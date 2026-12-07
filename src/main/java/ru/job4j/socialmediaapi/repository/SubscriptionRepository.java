@@ -6,6 +6,8 @@ import java.util.UUID;
 
 public interface SubscriptionRepository {
 
+    void createFollowerIfNotExists(CreateFollowerRequest requestCreate);
+
     FindFollowersResponse findFollowers(FindUserRequest request);
 
     FindSubscriptionsResponse findSubscriptions(FindUserRequest request);

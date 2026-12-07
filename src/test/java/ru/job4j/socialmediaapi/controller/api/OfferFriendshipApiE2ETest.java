@@ -8,15 +8,23 @@ import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.*;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
+import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
+import ru.job4j.socialmediaapi.service.OfferFriendshipService;
+import ru.job4j.socialmediaapi.service.SubscriptionService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,6 +46,12 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
     OfferFriendshipRepository repository;
+
+    @Autowired
+    OfferFriendshipService offerFriendshipService;
+
+    @MockitoSpyBean
+    SubscriptionService subscriptionService;
 
     @Test
     @DisplayName("Успех - создание и сохрание заявки в друзья")
@@ -71,6 +85,12 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 response.getBody().getId()
         ));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.PENDING);
+
+        var responseSubscriptions = subscriptionService.findSubscriptions(fromUserId);
+        assertThat(responseSubscriptions.subscriptions())
+                .hasSize(1)
+                .extracting(SubscriptionRepository.UserInfo::follower_id)
+                .containsExactly(toUserId);
     }
 
     @Test
@@ -450,6 +470,35 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(header().exists(HttpHeaders.ALLOW))
                 .andExpect(header().string(HttpHeaders.ALLOW, containsString("POST")));
+    }
+
+    @Test
+    @DisplayName("Откат транзакции - при ошибке создания подписки заявка в друзья не сохраняется")
+    void whenSubscriptionFailsThenOfferFriendshipTransactionIsRolledBack() {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.randomUUID();
+
+        doThrow(new RuntimeException("Simulated DB failure during subscription"))
+                .when(subscriptionService)
+                .subscribeIfNotExists(eq(fromUserId), eq(toUserId), any());
+
+        var serviceRequest = new CreateOfferFriendshipRequest(
+                fromUserId,
+                toUserId
+        );
+
+        assertThrows(
+                RuntimeException.class,
+                () -> offerFriendshipService.createOfferFriendship(serviceRequest)
+        );
+
+        var listOffers = repository.findOutgoingOfferFriendships(new OfferFriendshipRepository.FindOfferFriendshipsRequest(fromUserId));
+        assertThat(listOffers.offers()).isNotNull();
+        assertThat(listOffers.offers()).isEmpty();
+
+        var listSubscriptions = subscriptionService.findSubscriptions(fromUserId);
+        assertThat(listSubscriptions.subscriptions()).isNotNull();
+        assertThat(listSubscriptions.subscriptions()).isEmpty();
     }
 
     private OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(UUID fromUserId, UUID toUserId) {

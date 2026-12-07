@@ -9,6 +9,7 @@ import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,25 +17,35 @@ import java.util.UUID;
 public class OfferFriendshipService {
     private final OfferFriendshipRepository offerFriendshipRepository;
     private final FriendshipRepository friendshipRepository;
+    private final SubscriptionService subscriptionService;
 
-    public OfferFriendshipService(OfferFriendshipRepository offerFriendshipRepository, FriendshipRepository friendshipRepository) {
+    public OfferFriendshipService(OfferFriendshipRepository offerFriendshipRepository, FriendshipRepository friendshipRepository, SubscriptionService subscriptionService) {
         this.offerFriendshipRepository = offerFriendshipRepository;
         this.friendshipRepository = friendshipRepository;
+        this.subscriptionService = subscriptionService;
     }
 
     @Transactional
     public OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(CreateOfferFriendshipRequest apiRequest) {
 
+        var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         var createOfferFriendshipRequest =
                 new OfferFriendshipRepository.CreateOfferFriendshipRequest(
                     apiRequest.getFromUserId(),
                     apiRequest.getToUserId(),
                     FriendshipStatus.PENDING,
-                    Instant.now(),
-                    Instant.now()
+                    now,
+                    now
         );
 
-        return offerFriendshipRepository.createOfferFriendship(createOfferFriendshipRequest);
+        var response = offerFriendshipRepository.createOfferFriendship(createOfferFriendshipRequest);
+
+        subscriptionService.subscribeIfNotExists(
+                apiRequest.getFromUserId(),
+                apiRequest.getToUserId(),
+                now
+        );
+        return response;
     }
 
     @Transactional
