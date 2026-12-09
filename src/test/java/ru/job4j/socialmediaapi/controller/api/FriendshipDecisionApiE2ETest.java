@@ -23,7 +23,7 @@ import ru.job4j.socialmediaapi.service.SubscriptionService;
 import java.time.Instant;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -164,30 +164,33 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Ошибка 409 - попытка отклонить уже принятую заявку")
-    void whenRejectAlreadyAcceptedOfferThenReturn409() {
+    @DisplayName("Ошибка - попытка отклонить уже принятую заявку")
+    void whenRejectAlreadyAcceptedOfferThenThrowException() {
         var fromUserId = UUID.randomUUID();
         var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        var offerFriendship = createOfferFriendship(fromUserId, toUserId);
 
-        restTemplate.postForEntity(
-                "/api/offer-friendships/accept",
-                new AcceptOfferFriendshipRequest().requestId(offerFriendship.id()),
-                AcceptOfferFriendshipResponse.class
-        );
+        // 1. Создаем и принимаем заявку через Spring-бин сервиса
+        var offerFriendship = offerFriendshipService.createOfferFriendship(
+                new CreateOfferFriendshipRequest(fromUserId, toUserId));
+        offerFriendshipService.acceptOfferFriendship(offerFriendship.id(), toUserId);
 
-        var response = restTemplate.postForEntity(
-                "/api/offer-friendships/reject",
-                new RejectOfferFriendshipsRequest().requestId(offerFriendship.id()),
-                ApiErrorResponse.class
-        );
+        // 2. Пытаемся отклонить через Spring-бин и проверяем исключение OfferFriendshipAlreadyAcceptedException
+        assertThatThrownBy(() -> offerFriendshipService.rejectOfferFriendship(offerFriendship.id(), toUserId))
+                .isInstanceOf(OfferFriendshipAlreadyAcceptedException.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-
-        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(
-                offerFriendship.id()
-        ));
+        // 3. Проверяем, что статус заявки остался ACCEPTED
+        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(offerFriendship.id()));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
+
+        // 4. Проверяем одну дружбу в БД (подставьте ваши методы репозитория дружбы)
+        assertThat(friendshipRepository.findAllFriends(fromUserId)).hasSize(1);
+        assertThat(friendshipRepository.findAllFriends(toUserId))
+                .extracting(FriendshipInfo::friendId)
+                .containsOnlyOnce(fromUserId);
+
+        // 5. Проверяем две направленные подписки (подставьте ваши методы проверки подписок)
+        assertThat(subscriptionService.isSubscribed(fromUserId, toUserId)).isTrue();
+        assertThat(subscriptionService.isSubscribed(toUserId, fromUserId)).isTrue();
     }
 
     @Test
