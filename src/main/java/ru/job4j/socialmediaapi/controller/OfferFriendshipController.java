@@ -9,7 +9,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.OfferFriendshipApi;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.controller.presenters.OfferFriendshipPresenter;
-import ru.job4j.socialmediaapi.port.CurrentUserProvider;
 import ru.job4j.socialmediaapi.service.OfferFriendshipService;
 
 import java.util.UUID;
@@ -19,7 +18,6 @@ import java.util.UUID;
 public class OfferFriendshipController implements OfferFriendshipApi {
     private final OfferFriendshipService offerFriendshipService;
     private final OfferFriendshipPresenter offerFriendshipPresenter;
-    private final CurrentUserProvider currentUserProvider;
 
     @Override
     public ResponseEntity<CreateOfferFriendshipResponse> createOfferFriendship(
@@ -27,23 +25,6 @@ public class OfferFriendshipController implements OfferFriendshipApi {
         var result = offerFriendshipService.createOfferFriendship(request);
         var response = offerFriendshipPresenter.presentCreateOfferResponse(result);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
-
-    @Override
-    public ResponseEntity<AcceptOfferFriendshipResponse> acceptOfferFriendship(
-            AcceptOfferFriendshipRequest request) {
-        return offerFriendshipService.acceptOfferFriendship(request.getRequestId(), currentUserProvider.currentUserId())
-                .map(offerFriendshipPresenter::presentAcceptOfferFriendshipResponse)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.noContent().build());
-    }
-
-    @Override
-    public ResponseEntity<RejectOfferFriendshipsResponse> rejectOfferFriendships(
-            RejectOfferFriendshipsRequest request) {
-        var result = offerFriendshipService.rejectOfferFriendship(request);
-        var response = offerFriendshipPresenter.presentRejectOfferFriendshipResponse(result);
-        return ResponseEntity.ok(response);
     }
 
     @Override

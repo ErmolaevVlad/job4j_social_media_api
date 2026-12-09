@@ -2,7 +2,6 @@ package ru.job4j.socialmediaapi.controller.presenters;
 
 import org.springframework.stereotype.Component;
 import ru.job4j.socialmediaapi.controller.dto.*;
-import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
 
 import java.time.ZoneOffset;
@@ -19,24 +18,6 @@ public class OfferFriendshipPresenter {
                 .fromUserId(source.fromUserId())
                 .toUserId(source.toUserId())
                 .status(CreateOfferFriendshipResponse.StatusEnum.valueOf(source.status().name()));
-    }
-
-    public AcceptOfferFriendshipResponse presentAcceptOfferFriendshipResponse(
-            FriendshipRepository.CreateFriendshipResponse source) {
-        return new AcceptOfferFriendshipResponse()
-                .id(source.id())
-                .fromUserId(source.firstUserId())
-                .toUserId(source.secondUserId())
-                .status(AcceptOfferFriendshipResponse.StatusEnum.ACCEPTED);
-    }
-
-    public RejectOfferFriendshipsResponse presentRejectOfferFriendshipResponse(
-            OfferFriendshipRepository.FindByIdResponse source) {
-        return new RejectOfferFriendshipsResponse()
-                .id(source.OfferFriendshipId())
-                .fromUserId(source.fromUserId())
-                .toUserId(source.toUserId())
-                .status(RejectOfferFriendshipsResponse.StatusEnum.REJECTED);
     }
 
     public FindIncomingOfferFriendshipsResponse presentFindIncomingOfferFriendshipsResponse(

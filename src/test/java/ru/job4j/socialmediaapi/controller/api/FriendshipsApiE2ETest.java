@@ -164,7 +164,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 .toUserId(toUserId);
 
         var responseCreate = restTemplate.postForEntity(
-                "/api/friend-requests/create",
+                "/api/offer-friendships/create",
                 request,
                 CreateOfferFriendshipResponse.class
         );
@@ -176,7 +176,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
         var headers = new HttpHeaders();
         headers.set("X-User-Id", toUserId.toString());
         var responseAccept = restTemplate.exchange(
-                "/api/friend-requests/accept",
+                "/api/offer-friendships/accept",
                 HttpMethod.POST,
                 new HttpEntity<>(acceptRequest, headers),
                 AcceptOfferFriendshipResponse.class

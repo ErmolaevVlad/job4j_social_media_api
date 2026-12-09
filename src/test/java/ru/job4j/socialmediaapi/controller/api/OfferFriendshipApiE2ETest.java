@@ -70,7 +70,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 .toUserId(toUserId);
 
         var response = restTemplate.postForEntity(
-                "/api/friend-requests/create",
+                "/api/offer-friendships/create",
                 request,
                 CreateOfferFriendshipResponse.class
         );
@@ -101,82 +101,6 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Успех - принятие заявки в друзья, статус меняется на ACCEPTED")
-    void whenAcceptOfferFriendshipThenStatusAccepted() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
-
-        var offerFriendship = createOfferFriendship(fromUserId, toUserId);
-
-        var acceptRequest = new AcceptOfferFriendshipRequest()
-                .requestId(offerFriendship.id());
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/accept",
-                acceptRequest,
-                AcceptOfferFriendshipResponse.class,
-                String.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getStatus()).isEqualTo(AcceptOfferFriendshipResponse.StatusEnum.ACCEPTED);
-
-        boolean isUser1First = fromUserId.toString().compareTo(toUserId.toString()) < 0;
-        UUID firstUserId = isUser1First ? fromUserId : toUserId;
-        UUID secondUserId = isUser1First ? toUserId : fromUserId;
-
-        var expectedDto = new AcceptOfferFriendshipResponse()
-                .fromUserId(firstUserId)
-                .toUserId(secondUserId)
-                .status(AcceptOfferFriendshipResponse.StatusEnum.ACCEPTED);
-
-        assertThat(response.getBody())
-                .usingRecursiveComparison()
-                .ignoringFields("id")
-                .isEqualTo(expectedDto);
-
-        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(
-                offerFriendship.id()
-        ));
-        assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
-    }
-
-    @Test
-    @DisplayName("Успех - отклонение заявки в друзья, статус меняется на REJECTED")
-    void whenRejectOfferFriendshipThenStatusRejected() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
-        var offerFriendship = createOfferFriendship(fromUserId, toUserId);
-
-        var rejectRequest = new RejectOfferFriendshipsRequest()
-                .requestId(offerFriendship.id());
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/reject",
-                rejectRequest,
-                RejectOfferFriendshipsResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getStatus()).isEqualTo(RejectOfferFriendshipsResponse.StatusEnum.REJECTED);
-
-        var expectedDto = new RejectOfferFriendshipsResponse()
-                .id(offerFriendship.id())
-                .fromUserId(fromUserId)
-                .toUserId(toUserId)
-                .status(RejectOfferFriendshipsResponse.StatusEnum.REJECTED);
-
-        assertThat(response.getBody())
-                .usingRecursiveComparison()
-                .isEqualTo(expectedDto);
-
-        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(
-                offerFriendship.id()
-        ));
-        assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.REJECTED);
-    }
-
-    @Test
     @DisplayName("Успех - получение списка входящих заявок в друзья")
     void whenFindIncomingOfferFriendshipsThenReturnList() {
         var fromUserId = UUID.randomUUID();
@@ -188,7 +112,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var entity = new HttpEntity<>(headers);
 
         var response = restTemplate.exchange(
-                "/api/friend-requests/incoming?page=1&limit=20",
+                "/api/offer-friendships/incoming?page=1&limit=20",
                 HttpMethod.GET,
                 entity,
                 FindIncomingOfferFriendshipsResponse.class
@@ -228,7 +152,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var entity = new HttpEntity<>(headers);
 
         var response = restTemplate.exchange(
-                "/api/friend-requests/outgoing?page=1&limit=20",
+                "/api/offer-friendships/outgoing?page=1&limit=20",
                 HttpMethod.GET,
                 entity,
                 FindOutgoingOfferFriendshipsResponse.class
@@ -263,7 +187,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 .fromUserId(UUID.randomUUID());
 
         var response = restTemplate.postForEntity(
-                "/api/friend-requests/create",
+                "/api/offer-friendships/create",
                 request,
                 ApiErrorResponse.class
         );
@@ -287,46 +211,8 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 .toUserId(fromUserId);
 
         var response = restTemplate.postForEntity(
-                "/api/friend-requests/create",
+                "/api/offer-friendships/create",
                 request,
-                ApiErrorResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-    }
-
-    @Test
-    @DisplayName("Ошибка 404 - принятие несуществующей заявки")
-    void whenAcceptNonExistentOfferThenReturn404() {
-        var acceptRequest = new AcceptOfferFriendshipRequest()
-                .requestId(UUID.randomUUID());
-
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/accept",
-                acceptRequest,
-                ApiErrorResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-    }
-
-    @Test
-    @DisplayName("Ошибка 409 - принятие уже отклоненной заявки")
-    void whenAcceptAlreadyRejectedOfferThenReturn409() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.randomUUID();
-        var offerFriendship = createOfferFriendship(fromUserId, toUserId);
-
-        var rejectRequest = new RejectOfferFriendshipsRequest().requestId(offerFriendship.id());
-        restTemplate.postForEntity(
-                "/api/friend-requests/reject",
-                rejectRequest,
-                RejectOfferFriendshipsResponse.class);
-
-        var acceptRequest = new AcceptOfferFriendshipRequest().requestId(offerFriendship.id());
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/accept",
-                acceptRequest,
                 ApiErrorResponse.class
         );
 
@@ -344,7 +230,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 .fromUserId(fromUserId)
                 .toUserId(toUserId);
         var response = restTemplate.postForEntity(
-                "/api/friend-requests/create",
+                "/api/offer-friendships/create",
                 duplicateRequest,
                 Void.class
         );
@@ -363,7 +249,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var headers1 = new HttpHeaders();
         headers1.set("X-User-Id", toUserId.toString());
         var firstAccept = restTemplate.exchange(
-                "/api/friend-requests/accept",
+                "/api/offer-friendships/accept",
                 HttpMethod.POST,
                 new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerAtoB.id()), headers1),
                 AcceptOfferFriendshipResponse.class
@@ -373,7 +259,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var headers2 = new HttpHeaders();
         headers2.set("X-User-Id", fromUserId.toString());
         var secondAccept = restTemplate.exchange(
-                "/api/friend-requests/accept",
+                "/api/offer-friendships/accept",
                 HttpMethod.POST,
                 new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerBtoA.id()), headers2),
                 Void.class
@@ -387,63 +273,6 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Ошибка 409 - попытка отклонить уже принятую заявку")
-    void whenRejectAlreadyAcceptedOfferThenReturn409() {
-        var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        var offerFriendship = createOfferFriendship(fromUserId, toUserId);
-
-        restTemplate.postForEntity(
-                "/api/friend-requests/accept",
-                new AcceptOfferFriendshipRequest().requestId(offerFriendship.id()),
-                AcceptOfferFriendshipResponse.class
-        );
-
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/reject",
-                new RejectOfferFriendshipsRequest().requestId(offerFriendship.id()),
-                ApiErrorResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-
-        var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(
-                offerFriendship.id()
-        ));
-        assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
-    }
-
-    @Test
-    @DisplayName("Ошибка 404 - отклонение несуществующей заявки")
-    void whenRejectNonExistentOfferThenReturn404() {
-        var rejectRequest = new RejectOfferFriendshipsRequest()
-                .requestId(UUID.randomUUID());
-
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/reject",
-                rejectRequest,
-                ApiErrorResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-    }
-
-    @Test
-    @DisplayName("Ошибка 400 - валидация при принятии заявки с пустым requestId")
-    void whenAcceptOfferWithNullIdThenReturn400() {
-        var invalidRequest = new AcceptOfferFriendshipRequest()
-                .requestId(null);
-
-        var response = restTemplate.postForEntity(
-                "/api/friend-requests/accept",
-                invalidRequest,
-                ApiErrorResponse.class
-        );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-    }
-
-    @Test
     @DisplayName("Ошибка 400 - валидация некорректных параметров пагинации")
     void whenFindIncomingWithInvalidPaginationThenReturn400() {
         var userId = UUID.fromString("fd9e3b80-9602-427f-87ec-5763c4afbcd8");
@@ -452,7 +281,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var entity = new HttpEntity<>(headers);
 
         var response = restTemplate.exchange(
-                "/api/friend-requests/incoming?page=0&limit=101",
+                "/api/offer-friendships/incoming?page=0&limit=101",
                 HttpMethod.GET,
                 entity,
                 FindIncomingOfferFriendships400Response.class

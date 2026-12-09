@@ -17,11 +17,6 @@ public class OfferFriendshipExceptionHandler {
         return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.SELF_FRIEND_REQUEST);
     }
 
-    @ExceptionHandler(OfferFriendshipNotFoundException.class)
-    public ProblemDetail handleOfferFriendshipNotFound(OfferFriendshipNotFoundException ex) {
-        return ProblemDetails.of(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_NOT_FOUND);
-    }
-
     @ExceptionHandler({
             OfferFriendshipAlreadyProcessedException.class,
             OfferFriendshipAlreadyRejectedException.class

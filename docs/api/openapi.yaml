@@ -7,16 +7,16 @@ security:
   - BearerAuth: []
 
 paths:
-  /api/friend-requests/accept:
-    $ref: './paths/friend-request/accept.yaml'
-  /api/friend-requests/incoming:
-    $ref: './paths/friend-request/incoming.yaml'
-  /api/friend-requests/outgoing:
-    $ref: './paths/friend-request/outgoing.yaml'
-  /api/friend-requests/reject:
-    $ref: './paths/friend-request/reject.yaml'
-  /api/friend-requests/create:
-    $ref: './paths/friend-request/create.yaml'
+  /api/offer-friendships/accept:
+    $ref: './paths/offer-friendships/accept.yaml'
+  /api/offer-friendships/incoming:
+    $ref: './paths/offer-friendships/incoming.yaml'
+  /api/offer-friendships/outgoing:
+    $ref: './paths/offer-friendships/outgoing.yaml'
+  /api/offer-friendships/reject:
+    $ref: './paths/offer-friendships/reject.yaml'
+  /api/offer-friendships/create:
+    $ref: './paths/offer-friendships/create.yaml'
   /api/friends/{friendId}:
     $ref: './paths/friends/delete.yaml'
   /api/friends/friends:
@@ -88,3 +88,10 @@ components:
                 type: string
               message:
                 type: string
+    DecideOfferFriendshipRequest:
+      type: object
+      required: [ requestId ]
+      properties:
+        requestId:
+          type: string
+          format: uuid
