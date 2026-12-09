@@ -89,11 +89,15 @@ public class OfferFriendshipService {
     }
 
     @Transactional
-    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(RejectOfferFriendshipsRequest apiRequest) {
+    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(DecideOfferFriendshipRequest apiRequest, UUID actorId) {
         var offerFriendship = offerFriendshipRepository.findById(
                 new OfferFriendshipRepository.FindByIdRequest(apiRequest.getRequestId()));
         if (offerFriendship.status() != FriendshipStatus.PENDING) {
             throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been processed");
+        }
+        if (!offerFriendship.toUserId().equals(actorId)) {
+            throw new FriendRequestActorMismatchException("User %s cannot reject friendship request addressed to %s"
+                    .formatted(actorId, offerFriendship.toUserId()));
         }
 
         offerFriendshipRepository.updateStatusOfferFriendship(offerFriendship.OfferFriendshipId(),

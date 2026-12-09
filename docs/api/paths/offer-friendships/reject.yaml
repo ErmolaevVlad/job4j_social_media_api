@@ -1,29 +1,21 @@
 post:
   tags:
-    - Offer-friendship
-  operationId: acceptOfferFriendship
-  summary: Принять заявку в друзья
+    - FriendshipDecisions
+  operationId: rejectOfferFriendships
+  summary: Отклонить заявку в друзья
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          title: acceptOfferFriendshipRequest
-          type: object
-          required:
-            - requestId
-          properties:
-            requestId:
-              type: string
-              format: uuid
-              example: "99999999-9999-9999-9999-999999999999"
+          $ref: '../../openapi.yaml#/components/schemas/DecideOfferFriendshipRequest'
   responses:
     '200':
-      description: Заявка в друзья принята
+      description: Заявка в друзья отклонена
       content:
         application/json:
           schema:
-            title: acceptOfferFriendshipResponse
+            title: rejectOfferFriendshipsResponse
             type: object
             required:
               - id
@@ -34,11 +26,11 @@ post:
               id:
                 type: string
                 format: uuid
-                example: "99999999-9999-9999-9999-999999999999"
+                example: "99999999-9999-9999-99999-999999999999"
               fromUserId:
                 type: string
                 format: uuid
-                example: "11111111-1111-1111-1111-111111111111"
+                example: "1111111-1111-1111-1111-111111111111"
               toUserId:
                 type: string
                 format: uuid
@@ -46,9 +38,9 @@ post:
               status:
                 type: string
                 enum: [PENDING, ACCEPTED, REJECTED]
-                example: ACCEPTED
+                example: REJECTED
     '204':
-      description: Заявка в друзья уже была обработана
+      description: Заявка уже была обработана ранее
     '400':
       description: Некорректные входные данные или не удалось прочитать JSON
       content:
@@ -82,7 +74,7 @@ post:
             detail: Пользователь не имеет права обработать заявку
             code: ACCESS_DENIED
     '404':
-      description: Заявка в друзья не найдена
+      description: Заявка не найдена
       content:
         application/problem+json:
           schema:
@@ -93,13 +85,13 @@ post:
             detail: Заявка в друзья с указанным ID не существует
             code: FRIEND_REQUEST_NOT_FOUND
     '409':
-      description: Заявка была отклонена
+      description: Заявка в друзья уже была принята
       content:
         application/problem+json:
           schema:
             $ref: '../../openapi.yaml#/components/schemas/ApiErrorResponse'
           example:
-            title: Заявка в друзья была отклонена
+            title: Невозможно отклонить заявку
             status: 409
-            detail: Заявка в друзья уже была отклонена
-            code: FRIEND_REQUEST_REJECTED
+            detail: Заявка в друзья уже была принята ранее
+            code: FRIEND_REQUEST_ACCEPTED
