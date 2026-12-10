@@ -168,6 +168,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Ошибка - попытка отклонить уже принятую заявку")
     void whenRejectAlreadyAcceptedOfferThenThrowException() {
+
         var fromUserId = UUID.randomUUID();
         var toUserId = UUID.fromString("33333333-3333-3333-3333-333333333333");
 

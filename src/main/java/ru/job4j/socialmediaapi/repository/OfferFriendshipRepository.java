@@ -19,7 +19,7 @@ public interface OfferFriendshipRepository {
 
     FindByIdResponse findById(FindByIdRequest request);
 
-    boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status);
+    boolean updateStatusOfferFriendship(UUID id, UUID actorId, FriendshipStatus status);
 
     record CreateOfferFriendshipRequest(
             UUID fromUserId,
@@ -62,12 +62,12 @@ public interface OfferFriendshipRepository {
     }
 
     record FindByIdRequest(
-            UUID OfferFriendshipId
+            UUID offerFriendshipId
     ) {
     }
 
     record FindByIdResponse(
-            UUID OfferFriendshipId,
+            UUID offerFriendshipId,
             UUID fromUserId,
             UUID toUserId,
             FriendshipStatus status

@@ -46,7 +46,7 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
         UPDATE offer_friendships
         SET status = ?,
             updated_at = ?
-        WHERE id = ? AND status = 'PENDING'
+        WHERE id = ? AND status = 'PENDING' AND to_user_id = ?
     """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -142,23 +142,24 @@ public class JdbcOfferFriendshipRepository implements OfferFriendshipRepository 
                                     resultSet.getObject("to_user_id", java.util.UUID.class),
                                     FriendshipStatus.valueOf(resultSet.getString("status"))
                             ),
-                            request.OfferFriendshipId()
+                            request.offerFriendshipId()
                     );
         } catch (EmptyResultDataAccessException ex) {
-            throw new OfferFriendshipNotFoundException("Friendship request not found with ID: " + request.OfferFriendshipId(), ex);
+            throw new OfferFriendshipNotFoundException("Friendship request not found with ID: " + request.offerFriendshipId(), ex);
         } catch (org.springframework.dao.DataAccessException ex) {
-            throw new DatabaseReadException("Failed to fetch friendship offer with ID: " + request.OfferFriendshipId(), ex);
+            throw new DatabaseReadException("Failed to fetch friendship offer with ID: " + request.offerFriendshipId(), ex);
         }
     }
 
     @Override
-    public boolean updateStatusOfferFriendship(UUID id, FriendshipStatus status) {
+    public boolean updateStatusOfferFriendship(UUID id, UUID actorId, FriendshipStatus status) {
         try {
             int rowsAffected = jdbcTemplate.update(
                     UPDATE_STATUS,
                     status.name(),
                     java.sql.Timestamp.from(java.time.Instant.now()),
-                    id
+                    id,
+                    actorId
             );
             return rowsAffected > 0;
         } catch (org.springframework.dao.DataAccessException e) {

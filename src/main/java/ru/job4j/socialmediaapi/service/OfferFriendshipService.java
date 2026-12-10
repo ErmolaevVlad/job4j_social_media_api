@@ -50,17 +50,14 @@ public class OfferFriendshipService {
 
     @Transactional
     public Optional<FriendshipRepository.CreateFriendshipResponse> acceptOfferFriendship(UUID requestId, UUID actorId) {
+        var updated = offerFriendshipRepository.updateStatusOfferFriendship(requestId,
+                actorId, FriendshipStatus.ACCEPTED);
+        if (!updated) {
+            throw decisionFailure(requestId, actorId);
+        }
         var offerFriendship = offerFriendshipRepository.findById(
                 new OfferFriendshipRepository.FindByIdRequest(requestId));
-        if (offerFriendship.status() == FriendshipStatus.ACCEPTED) {
-            throw new OfferFriendshipAlreadyAcceptException("Friendship request has already been accept");
-        } else if (offerFriendship.status() == FriendshipStatus.REJECTED) {
-            throw new OfferFriendshipAlreadyRejectedException("Friendship request has already been reject");
-        }
-        if (!offerFriendship.toUserId().equals(actorId)) {
-            throw new FriendRequestActorMismatchException("User %s cannot accept friendship request addressed to %s"
-                    .formatted(actorId, offerFriendship.toUserId()));
-        }
+
         UUID user1 = offerFriendship.fromUserId();
         UUID user2 = offerFriendship.toUserId();
 
@@ -69,19 +66,14 @@ public class OfferFriendshipService {
         UUID secondUserId = isUser1First ? user2 : user1;
 
         var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-
         var createFriendshipRequest =
                 new FriendshipRepository.CreateFriendshipRequest(
                         firstUserId,
                         secondUserId,
-                        offerFriendship.OfferFriendshipId(),
+                        offerFriendship.offerFriendshipId(),
                         now
                 );
-        var accept = offerFriendshipRepository.updateStatusOfferFriendship(offerFriendship.OfferFriendshipId(),
-                FriendshipStatus.ACCEPTED);
-        if (!accept) {
-            throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been processed");
-        }
+
         var response = friendshipRepository.createFriendship(createFriendshipRequest);
         subscriptionService.subscribeIfNotExists(user1, user2, now);
         subscriptionService.subscribeIfNotExists(user2, user1, now);
@@ -89,21 +81,19 @@ public class OfferFriendshipService {
     }
 
     @Transactional
-    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(DecideOfferFriendshipRequest apiRequest, UUID actorId) {
-        var offerFriendship = offerFriendshipRepository.findById(
-                new OfferFriendshipRepository.FindByIdRequest(apiRequest.getRequestId()));
-        if (offerFriendship.status() != FriendshipStatus.PENDING) {
-            throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been processed");
-        }
-        if (!offerFriendship.toUserId().equals(actorId)) {
-            throw new FriendRequestActorMismatchException("User %s cannot reject friendship request addressed to %s"
-                    .formatted(actorId, offerFriendship.toUserId()));
-        }
+    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(UUID requestId, UUID actorId) {
 
-        offerFriendshipRepository.updateStatusOfferFriendship(offerFriendship.OfferFriendshipId(),
+        var reject = offerFriendshipRepository.updateStatusOfferFriendship(requestId, actorId,
                 FriendshipStatus.REJECTED);
-
-        return offerFriendship;
+        if (!reject) {
+            DomainException failure = decisionFailure(requestId, actorId);
+            if (failure instanceof OfferFriendshipAlreadyAcceptedException) {
+                throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been accepted");
+            }
+            throw failure;
+        }
+        return offerFriendshipRepository.findById(
+                new OfferFriendshipRepository.FindByIdRequest(requestId));
     }
 
     @Transactional(readOnly = true)
@@ -122,5 +112,21 @@ public class OfferFriendshipService {
                         userId
                 );
         return offerFriendshipRepository.findOutgoingOfferFriendships(findOfferFriendshipsRequest);
+    }
+
+    private DomainException decisionFailure(UUID requestId, UUID actorId) {
+        var offerFriendship = offerFriendshipRepository.findById(
+                new OfferFriendshipRepository.FindByIdRequest(requestId));
+        if (!offerFriendship.toUserId().equals(actorId)) {
+            throw new FriendRequestActorMismatchException("User %s cannot process friendship request addressed to %s"
+                    .formatted(actorId, offerFriendship.toUserId()));
+        }
+        return switch (offerFriendship.status()) {
+            case ACCEPTED -> new OfferFriendshipAlreadyAcceptedException(
+                    "Friendship request has already been accepted");
+            case REJECTED -> new OfferFriendshipAlreadyRejectedException(
+                    "Friendship request has already been rejected");
+            case PENDING -> throw new IllegalStateException("Unexpected PENDING status during decision failure for request");
+        };
     }
 }
