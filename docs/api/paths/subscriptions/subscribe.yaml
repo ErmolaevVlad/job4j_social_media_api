@@ -32,49 +32,23 @@ put:
       content:
         application/problem+json:
           schema:
-            type: object
-            required:
-              - title
-              - status
-              - detail
-              - code
-            properties:
-              title:
-                type: string
-                example: Пользователь не авторизован
-              status:
-                type: integer
-                example: 401
-              detail:
-                type: string
-                example: Пользователь не авторизован
-              code:
-                type: string
-                example: UNAUTHORIZED
+            $ref: '../../openapi.yaml#/components/schemas/ApiErrorResponse'
+          example:
+            title: Пользователь не авторизован
+            status: 401
+            detail: Пользователь не авторизован
+            code: UNAUTHORIZED
     '404':
       description: Пользователь не найден в системе
       content:
         application/problem+json:
           schema:
-            type: object
-            required:
-              - title
-              - status
-              - detail
-              - code
-            properties:
-              title:
-                type: string
-                example: Пользователь не найден
-              status:
-                type: integer
-                example: 404
-              detail:
-                type: string
-                example: Пользователь не найден в системе
-              code:
-                type: string
-                example: USER_NOT_FOUND
+            $ref: '../../openapi.yaml#/components/schemas/ApiErrorResponse'
+          example:
+            title: Пользователь не найден
+            status: 404
+            detail: Пользователь не найден
+            code: USER_NOT_FOUND
     '409':
       description: Попытка подписаться на самого себя
       content:

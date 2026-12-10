@@ -236,7 +236,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
                 "/api/subscriptions/unsubscribe/{targetUserId}",
                 HttpMethod.DELETE,
                 entity,
-                CreateFollower404Response.class,
+                ApiErrorResponse.class,
                 randomTargetId
         );
 
@@ -256,7 +256,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
                 "/api/subscriptions/subscribe/{targetUserId}",
                 HttpMethod.PUT,
                 entity,
-                FindIncomingOfferFriendships400Response.class,
+                ApiErrorResponse.class,
                 "not-a-valid-uuid"
         );
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -273,7 +273,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
                 "/api/subscriptions/followers?page=0&limit=101",
                 HttpMethod.GET,
                 entity,
-                FindIncomingOfferFriendships400Response.class
+                ApiErrorResponse.class
         );
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }

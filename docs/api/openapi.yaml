@@ -54,6 +54,7 @@ components:
         - MALFORMED_JSON
         - VALIDATION_ERROR
         - ACCESS_DENIED
+        - UNAUTHORIZED
         - FRIEND_REQUEST_NOT_FOUND
         - USER_NOT_FOUND
         - CANNOT_SUBSCRIBE_TO_SELF

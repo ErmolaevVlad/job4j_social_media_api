@@ -81,46 +81,30 @@ get:
       content:
         application/problem+json:
           schema:
-            type: object
-            required:
-              - title
-              - status
-              - detail
-              - code
-            properties:
-              title:
-                type: string
-                example: Ошибка валидации
-              status:
-                type: integer
-                example: 400
-              detail:
-                type: string
-                example: Некорректые входные данные
-              code:
-                type: string
-                example: BAD_REQUEST
+            $ref: '../../openapi.yaml#/components/schemas/ApiErrorResponse'
+          examples:
+            ValidationError:
+              summary: Ошибка валидации полей
+              value:
+                title: Ошибка валидации
+                status: 400
+                detail: Некорректные входные данные
+                code: VALIDATION_ERROR
+            MalformedJson:
+              summary: Некорректный JSON запроса
+              value:
+                title: Bad Request
+                status: 400
+                detail: Не удалось прочитать JSON запроса
+                code: MALFORMED_JSON
     '401':
       description: Пользователь не авторизован
       content:
         application/problem+json:
           schema:
-            type: object
-            required:
-              - title
-              - status
-              - detail
-              - code
-            properties:
-              title:
-                type: string
-                example: Пользователь не авторизован
-              status:
-                type: integer
-                example: 401
-              detail:
-                type: string
-                example: Пользователь не авторизован
-              code:
-                type: string
-                example: UNAUTHORIZED
+            $ref: '../../openapi.yaml#/components/schemas/ApiErrorResponse'
+          example:
+            title: Пользователь не авторизован
+            status: 401
+            detail: Пользователь не авторизован
+            code: UNAUTHORIZED
