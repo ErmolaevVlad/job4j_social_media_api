@@ -130,7 +130,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Ошибка 404 - принятие несуществующей заявки")
     void whenAcceptNonExistentOfferThenReturn404() {
-        var acceptRequest = new AcceptOfferFriendshipRequest()
+        var acceptRequest = new DecideOfferFriendshipRequest()
                 .requestId(UUID.randomUUID());
 
         var response = restTemplate.postForEntity(
@@ -149,13 +149,13 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
         var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         var offerFriendship = createOfferFriendship(fromUserId, toUserId);
 
-        var rejectRequest = new RejectOfferFriendshipsRequest().requestId(offerFriendship.id());
+        var rejectRequest = new DecideOfferFriendshipRequest().requestId(offerFriendship.id());
         restTemplate.postForEntity(
                 "/api/offer-friendships/reject",
                 rejectRequest,
                 RejectOfferFriendshipsResponse.class);
 
-        var acceptRequest = new AcceptOfferFriendshipRequest().requestId(offerFriendship.id());
+        var acceptRequest = new DecideOfferFriendshipRequest().requestId(offerFriendship.id());
         var response = restTemplate.postForEntity(
                 "/api/offer-friendships/accept",
                 acceptRequest,
@@ -204,7 +204,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Ошибка 404 - отклонение несуществующей заявки")
     void whenRejectNonExistentOfferThenReturn404() {
-        var rejectRequest = new RejectOfferFriendshipsRequest()
+        var rejectRequest = new DecideOfferFriendshipRequest()
                 .requestId(UUID.randomUUID());
 
         var response = restTemplate.postForEntity(
@@ -219,7 +219,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @Test
     @DisplayName("Ошибка 400 - валидация при принятии заявки с пустым requestId")
     void whenAcceptOfferWithNullIdThenReturn400() {
-        var invalidRequest = new AcceptOfferFriendshipRequest()
+        var invalidRequest = new DecideOfferFriendshipRequest()
                 .requestId(null);
 
         var response = restTemplate.postForEntity(

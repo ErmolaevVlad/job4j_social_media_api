@@ -251,7 +251,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var firstAccept = restTemplate.exchange(
                 "/api/offer-friendships/accept",
                 HttpMethod.POST,
-                new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerAtoB.id()), headers1),
+                new HttpEntity<>(new DecideOfferFriendshipRequest().requestId(offerAtoB.id()), headers1),
                 AcceptOfferFriendshipResponse.class
         );
         assertThat(firstAccept.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -261,7 +261,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var secondAccept = restTemplate.exchange(
                 "/api/offer-friendships/accept",
                 HttpMethod.POST,
-                new HttpEntity<>(new AcceptOfferFriendshipRequest().requestId(offerBtoA.id()), headers2),
+                new HttpEntity<>(new DecideOfferFriendshipRequest().requestId(offerBtoA.id()), headers2),
                 Void.class
         );
         assertThat(secondAccept.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
@@ -284,7 +284,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
                 "/api/offer-friendships/incoming?page=0&limit=101",
                 HttpMethod.GET,
                 entity,
-                FindIncomingOfferFriendships400Response.class
+                ApiErrorResponse.class
         );
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);

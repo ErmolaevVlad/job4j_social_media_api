@@ -112,7 +112,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 "/api/friends/{friendId}",
                 HttpMethod.DELETE,
                 entity,
-                DeleteFriend404Response.class,
+                ApiErrorResponse.class,
                 randomFriendId
         );
 
@@ -132,7 +132,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 "/api/friends/{friendId}",
                 HttpMethod.DELETE,
                 entity,
-                FindIncomingOfferFriendships400Response.class,
+                ApiErrorResponse.class,
                 "invalid-uuid-format"
         );
 
@@ -152,7 +152,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 "/api/friends/friends?page=0&limit=101",
                 HttpMethod.GET,
                 entity,
-                FindIncomingOfferFriendships400Response.class
+                ApiErrorResponse.class
         );
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -171,7 +171,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
         assertThat(responseCreate.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(responseCreate.getBody()).isNotNull();
 
-        var acceptRequest = new AcceptOfferFriendshipRequest()
+        var acceptRequest = new DecideOfferFriendshipRequest()
                 .requestId(responseCreate.getBody().getId());
         var headers = new HttpHeaders();
         headers.set("X-User-Id", toUserId.toString());
