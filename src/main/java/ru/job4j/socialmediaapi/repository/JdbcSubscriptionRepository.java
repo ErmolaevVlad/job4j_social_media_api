@@ -68,8 +68,8 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                             resultSet.getTimestamp("created_at").toInstant()
                     ),
                     requestCreate.id(),
-                    requestCreate.follower_id(),
-                    requestCreate.followed_id(),
+                    requestCreate.followerId(),
+                    requestCreate.followedId(),
                     java.sql.Timestamp.from(requestCreate.createdAt())
             );
         } catch (DataIntegrityViolationException ex) {
@@ -79,13 +79,13 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                     var constraint = serverError.getConstraint();
                     if ("uq_follower_followed".equals(constraint)) {
                         throw new DuplicateSubscriptionException(
-                                "User " + requestCreate.follower_id()
+                                "User " + requestCreate.followerId()
                                         + " is already subscribed to "
-                                        + requestCreate.followed_id());
+                                        + requestCreate.followedId());
                     }
                     if ("chk_not_self_subscriptions".equals(constraint)) {
                         throw new SelfSubscriptionException(
-                                "User " + requestCreate.follower_id() + " cannot subscribe to themselves"
+                                "User " + requestCreate.followerId() + " cannot subscribe to themselves"
                         );
                     }
                 }
@@ -100,8 +100,8 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
             jdbcTemplate.update(
                     CREATE_IF_NOT_EXISTS,
                     requestCreate.id(),
-                    requestCreate.follower_id(),
-                    requestCreate.followed_id(),
+                    requestCreate.followerId(),
+                    requestCreate.followedId(),
                     java.sql.Timestamp.from(requestCreate.createdAt())
             );
         } catch (DataIntegrityViolationException ex) {
@@ -109,7 +109,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                 var serverError = pgException.getServerErrorMessage();
                 if (serverError != null && "chk_not_self_subscriptions".equals(serverError.getConstraint())) {
                     throw new SelfSubscriptionException(
-                            "User " + requestCreate.follower_id() + " cannot subscribe to themselves"
+                            "User " + requestCreate.followerId() + " cannot subscribe to themselves"
                     );
                 }
             }
@@ -160,19 +160,19 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
         try {
             int rowsAffected = jdbcTemplate.update(
                     DELETE,
-                    request.follower_id(),
-                    request.followed_id()
+                    request.followerId(),
+                    request.followedId()
             );
 
             if (rowsAffected == 0) {
                 throw new SubscriptionNotFoundException(
-                        "Subscription not found: user " + request.follower_id()
-                                + " is not subscribed to " + request.followed_id()
+                        "Subscription not found: user " + request.followerId()
+                                + " is not subscribed to " + request.followedId()
                 );
             }
         } catch (org.springframework.dao.DataAccessException ex) {
             throw new DatabaseWriteException(
-                    "Failed to delete subscription for follower: " + request.follower_id(), ex
+                    "Failed to delete subscription for follower: " + request.followerId(), ex
             );
         }
     }

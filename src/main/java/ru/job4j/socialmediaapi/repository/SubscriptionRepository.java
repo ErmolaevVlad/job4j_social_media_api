@@ -18,16 +18,16 @@ public interface SubscriptionRepository {
 
     record CreateFollowerRequest(
             UUID id,
-            UUID follower_id,
-            UUID followed_id,
+            UUID followerId,
+            UUID followedId,
             Instant createdAt
     ) {
     }
 
     record CreateFollowerResponse(
             UUID id,
-            UUID follower_id,
-            UUID followed_id,
+            UUID followerId,
+            UUID followedId,
             Instant createdAt
     ) {
     }
@@ -44,7 +44,7 @@ public interface SubscriptionRepository {
 
     record UserInfo(
             UUID id,
-            UUID follower_id,
+            UUID userId,
             Instant createdAt
     ) {
     }
@@ -55,8 +55,8 @@ public interface SubscriptionRepository {
     }
 
     record DeleteSubscriptionRequest(
-            UUID follower_id,
-            UUID followed_id
+            UUID followerId,
+            UUID followedId
     ) {
     }
 }

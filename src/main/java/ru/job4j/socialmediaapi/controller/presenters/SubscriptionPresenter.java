@@ -10,7 +10,7 @@ import java.util.List;
 @Component
 public class SubscriptionPresenter {
     public CreateFollowerResponse createFollowerResponse(SubscriptionRepository.CreateFollowerResponse source) {
-        String text = "Вы успешно подписались на " + source.followed_id();
+        String text = "Вы успешно подписались на " + source.followedId();
         return new CreateFollowerResponse()
                 .message(text);
     }
@@ -29,8 +29,8 @@ public class SubscriptionPresenter {
                 .skip((long) (page - 1) * limit)
                 .limit(limit)
                 .map(user -> new FindFollowersResponseFollowersInner()
-                        .id(user.follower_id())
-                        .username(user.follower_id().toString())
+                        .id(user.userId())
+                        .username(user.userId().toString())
                         .followedAt(user.createdAt().atOffset(ZoneOffset.UTC))
                 )
                 .toList();
@@ -59,8 +59,8 @@ public class SubscriptionPresenter {
                 .skip((long) (page - 1) * limit)
                 .limit(limit)
                 .map(user -> new FindSubscriptionsResponseSubscriptionsInner()
-                        .id(user.follower_id())
-                        .username(user.follower_id().toString())
+                        .id(user.userId())
+                        .username(user.userId().toString())
                         .followedAt(user.createdAt().atOffset(ZoneOffset.UTC))
                 )
                 .toList();

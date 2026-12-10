@@ -62,7 +62,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var subscriptionsFound = subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(followerId));
         assertThat(subscriptionsFound.subscriptions()).hasSize(1);
-        assertThat(subscriptionsFound.subscriptions().getFirst().follower_id()).isEqualTo(targetUserId);
+        assertThat(subscriptionsFound.subscriptions().getFirst().userId()).isEqualTo(targetUserId);
     }
 
     @Test
@@ -90,7 +90,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var subscriptionsFound = subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(followerId));
         assertThat(subscriptionsFound.subscriptions()).hasSize(1);
-        assertThat(subscriptionsFound.subscriptions().getFirst().follower_id()).isEqualTo(targetUserId);
+        assertThat(subscriptionsFound.subscriptions().getFirst().userId()).isEqualTo(targetUserId);
     }
 
     @Test
