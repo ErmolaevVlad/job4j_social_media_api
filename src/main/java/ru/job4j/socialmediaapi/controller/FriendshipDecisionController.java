@@ -28,7 +28,7 @@ public class FriendshipDecisionController implements FriendshipDecisionsApi {
     @Override
     public ResponseEntity<RejectOfferFriendshipsResponse> rejectOfferFriendships(
             DecideOfferFriendshipRequest request) {
-        var result = offerFriendshipService.rejectOfferFriendship(request, currentUserProvider.currentUserId());
+        var result = offerFriendshipService.rejectOfferFriendship(request.getRequestId(), currentUserProvider.currentUserId());
         var response = friendshipDecisionPresenter.presentRejectOfferFriendshipResponse(result);
         return ResponseEntity.ok(response);
     }

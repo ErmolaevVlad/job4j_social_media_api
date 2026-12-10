@@ -14,9 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
+import ru.job4j.socialmediaapi.exception.OfferFriendshipAlreadyProcessedException;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
+import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
 import ru.job4j.socialmediaapi.service.OfferFriendshipService;
 import ru.job4j.socialmediaapi.service.SubscriptionService;
 
@@ -122,7 +124,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
         var fromUserSubsAfter = subscriptionService.findSubscriptions(fromUserId).subscriptions();
         assertThat(fromUserSubsAfter).hasSize(1);
         assertThat(fromUserSubsAfter.getFirst().id()).isEqualTo(originalSubscriptionId);
-        assertThat(fromUserSubsAfter.getFirst().follower_id()).isEqualTo(toUserId);
+        assertThat(fromUserSubsAfter.getFirst().userId()).isEqualTo(toUserId);
     }
 
     @Test
@@ -167,30 +169,35 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @DisplayName("Ошибка - попытка отклонить уже принятую заявку")
     void whenRejectAlreadyAcceptedOfferThenThrowException() {
         var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        var toUserId = UUID.fromString("33333333-3333-3333-3333-333333333333");
 
-        // 1. Создаем и принимаем заявку через Spring-бин сервиса
         var offerFriendship = offerFriendshipService.createOfferFriendship(
                 new CreateOfferFriendshipRequest(fromUserId, toUserId));
         offerFriendshipService.acceptOfferFriendship(offerFriendship.id(), toUserId);
 
-        // 2. Пытаемся отклонить через Spring-бин и проверяем исключение OfferFriendshipAlreadyAcceptedException
-        assertThatThrownBy(() -> offerFriendshipService.rejectOfferFriendship(offerFriendship.id(), toUserId))
-                .isInstanceOf(OfferFriendshipAlreadyAcceptedException.class);
+        assertThatThrownBy(() -> offerFriendshipService.rejectOfferFriendship(
+                offerFriendship.id(),
+                        toUserId))
+                .isInstanceOf(OfferFriendshipAlreadyProcessedException.class);
 
-        // 3. Проверяем, что статус заявки остался ACCEPTED
         var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(offerFriendship.id()));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
 
-        // 4. Проверяем одну дружбу в БД (подставьте ваши методы репозитория дружбы)
-        assertThat(friendshipRepository.findAllFriends(fromUserId)).hasSize(1);
-        assertThat(friendshipRepository.findAllFriends(toUserId))
-                .extracting(FriendshipInfo::friendId)
-                .containsOnlyOnce(fromUserId);
+        var fromUserFriendships = friendshipRepository.findFriendships(
+                new FriendshipRepository.FindFriendshipsRequest(fromUserId)
+        );
+        assertThat(fromUserFriendships.friendships())
+                .extracting(FriendshipRepository.FriendshipInfo::friendId)
+                .containsExactly(toUserId);
 
-        // 5. Проверяем две направленные подписки (подставьте ваши методы проверки подписок)
-        assertThat(subscriptionService.isSubscribed(fromUserId, toUserId)).isTrue();
-        assertThat(subscriptionService.isSubscribed(toUserId, fromUserId)).isTrue();
+        var fromUserSubscription = subscriptionService.findSubscriptions(fromUserId).subscriptions();
+        assertThat(fromUserSubscription)
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                        .containsExactly(toUserId);
+        var toUserSubscription = subscriptionService.findSubscriptions(toUserId).subscriptions();
+        assertThat(toUserSubscription)
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(fromUserId);
     }
 
     @Test

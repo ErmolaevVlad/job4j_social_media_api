@@ -96,7 +96,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var responseSubscriptions = subscriptionService.findSubscriptions(fromUserId);
         assertThat(responseSubscriptions.subscriptions())
                 .hasSize(1)
-                .extracting(SubscriptionRepository.UserInfo::follower_id)
+                .extracting(SubscriptionRepository.UserInfo::userId)
                 .containsExactly(toUserId);
     }
 
@@ -372,11 +372,11 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         var fromUserSubsAfter = subscriptionService.findSubscriptions(fromUserId).subscriptions();
         assertThat(fromUserSubsAfter).hasSize(1);
         assertThat(fromUserSubsAfter.getFirst().id()).isEqualTo(originalSubscriptionId);
-        assertThat(fromUserSubsAfter.getFirst().follower_id()).isEqualTo(toUserId);
+        assertThat(fromUserSubsAfter.getFirst().userId()).isEqualTo(toUserId);
 
         var toUserSubsAfter = subscriptionService.findSubscriptions(toUserId).subscriptions();
         assertThat(toUserSubsAfter).hasSize(1);
-        assertThat(toUserSubsAfter.getFirst().follower_id()).isEqualTo(fromUserId);
+        assertThat(toUserSubsAfter.getFirst().userId()).isEqualTo(fromUserId);
     }
 
     private OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(UUID fromUserId, UUID toUserId) {

@@ -27,7 +27,7 @@ public class OfferFriendshipExceptionHandler {
 
     @ExceptionHandler({
             DuplicateFriendshipRequestException.class,
-            OfferFriendshipAlreadyAcceptException.class,
+            OfferFriendshipAlreadyAcceptedException.class,
             DuplicateFriendshipException.class
     })
     public ResponseEntity<Void> handleNoContent() {

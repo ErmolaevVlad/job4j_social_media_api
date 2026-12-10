@@ -158,7 +158,7 @@ class JdbcOfferFriendshipRepositoryTest {
         var result = repository.findById(request);
 
         assertThat(result).isNotNull();
-        assertThat(result.OfferFriendshipId()).isEqualTo(response.id());
+        assertThat(result.offerFriendshipId()).isEqualTo(response.id());
         assertThat(result.fromUserId()).isEqualTo(fromUserId);
         assertThat(result.toUserId()).isEqualTo(toUserId);
     }
@@ -177,7 +177,8 @@ class JdbcOfferFriendshipRepositoryTest {
     @DisplayName("Успех — попытка обновить статус для несуществующего ID должна вернуть false")
     void whenUpdateStatusNonExistingThenReturnFalse() throws DomainException {
         var nonExistingId = UUID.randomUUID();
-        boolean isUpdated = repository.updateStatusOfferFriendship(nonExistingId, FriendshipStatus.ACCEPTED);
+        var actorId = UUID.randomUUID();
+        boolean isUpdated = repository.updateStatusOfferFriendship(nonExistingId, actorId, FriendshipStatus.ACCEPTED);
         assertThat(isUpdated).isFalse();
     }
 

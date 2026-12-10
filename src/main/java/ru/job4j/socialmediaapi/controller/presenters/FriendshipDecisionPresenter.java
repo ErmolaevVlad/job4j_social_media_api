@@ -21,7 +21,7 @@ public class FriendshipDecisionPresenter {
     public RejectOfferFriendshipsResponse presentRejectOfferFriendshipResponse(
             OfferFriendshipRepository.FindByIdResponse source) {
         return new RejectOfferFriendshipsResponse()
-                .id(source.OfferFriendshipId())
+                .id(source.offerFriendshipId())
                 .fromUserId(source.fromUserId())
                 .toUserId(source.toUserId())
                 .status(RejectOfferFriendshipsResponse.StatusEnum.REJECTED);
