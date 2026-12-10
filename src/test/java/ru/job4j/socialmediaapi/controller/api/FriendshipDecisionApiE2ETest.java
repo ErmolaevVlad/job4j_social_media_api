@@ -1,7 +1,6 @@
 package ru.job4j.socialmediaapi.controller.api;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
@@ -35,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureTestRestTemplate
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
+@TestMethodOrder(MethodOrderer.Random.class)
 class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
@@ -88,7 +88,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
     @DisplayName("Успех - отклонение заявки в друзья, статус меняется на REJECTED")
     void whenRejectOfferFriendshipThenStatusRejected() throws Exception {
         var fromUserId = UUID.randomUUID();
-        var toUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        var toUserId = UUID.fromString("11111111-7777-1111-1111-111111111111");
         var offerFriendship = offerFriendshipService.createOfferFriendship(
                 new CreateOfferFriendshipRequest(fromUserId, toUserId)
         );
@@ -96,6 +96,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
         assertThat(initialSubscriptions).hasSize(1);
         var originalSubscriptionId = initialSubscriptions.getFirst().id();
         mockMvc.perform(post("/api/offer-friendships/reject")
+                        .header("X-User-Id", toUserId.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {"requestId": "%s"}
@@ -110,7 +111,6 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
                 offerFriendship.id()
         ));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.REJECTED);
-
         var fromUserFriendships = friendshipRepository.findFriendships(
                 new FriendshipRepository.FindFriendshipsRequest(fromUserId)
         );
