@@ -53,7 +53,11 @@ public class OfferFriendshipService {
         var updated = offerFriendshipRepository.updateStatusOfferFriendship(requestId,
                 actorId, FriendshipStatus.ACCEPTED);
         if (!updated) {
-            throw decisionFailure(requestId, actorId);
+            DomainException failure = decisionFailure(requestId, actorId);
+            if (failure instanceof OfferFriendshipAlreadyAcceptedException) {
+                throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been accepted");
+            }
+            throw failure;
         }
         var offerFriendship = offerFriendshipRepository.findById(
                 new OfferFriendshipRepository.FindByIdRequest(requestId));
@@ -87,8 +91,8 @@ public class OfferFriendshipService {
                 FriendshipStatus.REJECTED);
         if (!reject) {
             DomainException failure = decisionFailure(requestId, actorId);
-            if (failure instanceof OfferFriendshipAlreadyAcceptedException) {
-                throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been accepted");
+            if (failure instanceof OfferFriendshipAlreadyRejectedException) {
+                throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been rejected");
             }
             throw failure;
         }

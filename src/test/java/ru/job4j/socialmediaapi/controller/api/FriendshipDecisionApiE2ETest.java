@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
-import ru.job4j.socialmediaapi.exception.OfferFriendshipAlreadyProcessedException;
+import ru.job4j.socialmediaapi.exception.OfferFriendshipAlreadyAcceptedException;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
@@ -22,6 +22,7 @@ import ru.job4j.socialmediaapi.service.OfferFriendshipService;
 import ru.job4j.socialmediaapi.service.SubscriptionService;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
@@ -179,7 +180,7 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
         assertThatThrownBy(() -> offerFriendshipService.rejectOfferFriendship(
                 offerFriendship.id(),
                         toUserId))
-                .isInstanceOf(OfferFriendshipAlreadyProcessedException.class);
+                .isInstanceOf(OfferFriendshipAlreadyAcceptedException.class);
 
         var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(offerFriendship.id()));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);
@@ -231,6 +232,86 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    @DisplayName("Успех - повторное принятие заявки возвращает 204 и не меняет заявку, дружбу и подписки")
+    void whenAcceptAlreadyAcceptedOfferFriendshipThenNoContentAndStateUnchanged() throws Exception {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.fromString("11111111-9999-1111-1111-111111111111");
+
+        var offerFriendship = offerFriendshipService.createOfferFriendship(
+                new CreateOfferFriendshipRequest(fromUserId, toUserId));
+
+        String requestBody = """
+                {"requestId": "%s"}
+                """.formatted(offerFriendship.id());
+        mockMvc.perform(post("/api/offer-friendships/accept")
+                        .header("X-User-Id", toUserId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk());
+
+        var stateBefore = captureState(offerFriendship.id(), fromUserId, toUserId);
+        assertThat(stateBefore.offer().status()).isEqualTo(FriendshipStatus.ACCEPTED);
+        assertThat(stateBefore.fromFriendships())
+                .extracting(FriendshipRepository.FriendshipInfo::friendId)
+                .containsExactly(toUserId);
+        assertThat(stateBefore.toFriendships())
+                .extracting(FriendshipRepository.FriendshipInfo::friendId)
+                .containsExactly(fromUserId);
+        assertThat(stateBefore.fromSubs())
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(toUserId);
+        assertThat(stateBefore.toSubs())
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(fromUserId);
+
+        mockMvc.perform(post("/api/offer-friendships/accept")
+                        .header("X-User-Id", toUserId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isNoContent());
+
+        var stateAfter = captureState(offerFriendship.id(), fromUserId, toUserId);
+        assertThat(stateAfter).isEqualTo(stateBefore);
+    }
+
+    @Test
+    @DisplayName("Успех - повторное отклонение заявки возвращает 204 и не меняет заявку и подписку")
+    void whenRejectAlreadyRejectedOfferFriendshipThenNoContentAndStateUnchanged() throws Exception {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.fromString("11111111-7777-7777-1111-111111111111");
+
+        var offerFriendship = offerFriendshipService.createOfferFriendship(
+                new CreateOfferFriendshipRequest(fromUserId, toUserId));
+
+        String requestBody = """
+            {"requestId": "%s"}
+            """.formatted(offerFriendship.id());
+        mockMvc.perform(post("/api/offer-friendships/reject")
+                        .header("X-User-Id", toUserId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk());
+
+        var stateBefore = captureState(offerFriendship.id(), fromUserId, toUserId);
+        assertThat(stateBefore.offer().status()).isEqualTo(FriendshipStatus.REJECTED);
+        assertThat(stateBefore.fromFriendships()).isEmpty();
+        assertThat(stateBefore.toFriendships()).isEmpty();
+        assertThat(stateBefore.fromSubs())
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(toUserId);
+        assertThat(stateBefore.toSubs()).isEmpty();
+
+        mockMvc.perform(post("/api/offer-friendships/reject")
+                        .header("X-User-Id", toUserId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isNoContent());
+
+        var stateAfter = captureState(offerFriendship.id(), fromUserId, toUserId);
+        assertThat(stateAfter).isEqualTo(stateBefore);
+    }
+
     private OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(UUID fromUserId, UUID toUserId) {
 
         OfferFriendshipRepository.CreateOfferFriendshipRequest request = new OfferFriendshipRepository.CreateOfferFriendshipRequest(
@@ -241,5 +322,24 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
                 Instant.now()
         );
         return repository.createOfferFriendship(request);
+    }
+
+    private FriendshipState captureState(UUID offerId, UUID fromUserId, UUID toUserId) {
+        return new FriendshipState(
+                repository.findById(new OfferFriendshipRepository.FindByIdRequest(offerId)),
+                friendshipRepository.findFriendships(new FriendshipRepository.FindFriendshipsRequest(fromUserId)).friendships(),
+                friendshipRepository.findFriendships(new FriendshipRepository.FindFriendshipsRequest(toUserId)).friendships(),
+                subscriptionService.findSubscriptions(fromUserId).subscriptions(),
+                subscriptionService.findSubscriptions(toUserId).subscriptions()
+        );
+    }
+
+    private record FriendshipState(
+            OfferFriendshipRepository.FindByIdResponse offer,
+            List<FriendshipRepository.FriendshipInfo> fromFriendships,
+            List<FriendshipRepository.FriendshipInfo> toFriendships,
+            List<SubscriptionRepository.UserInfo> fromSubs,
+            List<SubscriptionRepository.UserInfo> toSubs
+    ) {
     }
 }

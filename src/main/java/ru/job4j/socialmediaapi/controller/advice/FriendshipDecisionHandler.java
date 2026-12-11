@@ -18,17 +18,23 @@ public class FriendshipDecisionHandler {
     }
 
     @ExceptionHandler({
-            OfferFriendshipAlreadyProcessedException.class,
             OfferFriendshipAlreadyRejectedException.class
     })
-    public ProblemDetail handleRejectedOrProcessed(RuntimeException ex) {
+    public ProblemDetail handleOfferAlreadyRejected(RuntimeException ex) {
         return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_REJECTED);
     }
 
     @ExceptionHandler({
-            DuplicateFriendshipRequestException.class,
             OfferFriendshipAlreadyAcceptedException.class,
-            DuplicateFriendshipException.class
+    })
+    public ProblemDetail handleOfferAlreadyAccepted(RuntimeException ex) {
+        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_ACCEPTED);
+    }
+
+    @ExceptionHandler({
+            DuplicateFriendshipRequestException.class,
+            DuplicateFriendshipException.class,
+            OfferFriendshipAlreadyProcessedException.class
     })
     public ResponseEntity<Void> handleNoContent() {
         return ResponseEntity.noContent().build();
