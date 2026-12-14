@@ -11,7 +11,7 @@ public interface FriendshipRepository {
 
     FindFriendshipsResponse findFriendships(FindFriendshipsRequest request);
 
-    void deleteFriendship(DeleteFriendshipRequest request);
+    int deleteFriendship(DeleteFriendshipRequest request);
 
     record CreateFriendshipRequest(
             UUID firstUserId,

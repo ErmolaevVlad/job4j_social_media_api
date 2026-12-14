@@ -102,14 +102,7 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public void deleteFriendship(DeleteFriendshipRequest request) {
-        boolean isFirstSmaller = request.firstUserId().toString()
-                .compareTo(request.secondUserId().toString()) < 0;
-        UUID firstUserId = isFirstSmaller ? request.firstUserId() : request.secondUserId();
-        UUID secondUserId = isFirstSmaller ? request.secondUserId() : request.firstUserId();
-        int rowsAffected = jdbcTemplate.update(DELETE_FRIENDSHIP, firstUserId, secondUserId);
-        if (rowsAffected != 1) {
-            throw new FriendNotFoundException("User not found in the friends list");
-        }
+    public int deleteFriendship(DeleteFriendshipRequest request) {
+        return jdbcTemplate.update(DELETE_FRIENDSHIP, request.firstUserId(), request.secondUserId());
     }
 }

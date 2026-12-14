@@ -14,6 +14,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
+import ru.job4j.socialmediaapi.repository.FriendshipStatus;
+import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
+import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
+import ru.job4j.socialmediaapi.service.SubscriptionService;
 
 import java.util.List;
 import java.util.UUID;
@@ -31,6 +35,12 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
 
     @Autowired
     private FriendshipRepository friendshipRepository;
+
+    @Autowired
+    private OfferFriendshipRepository offerFriendshipRepository;
+
+    @Autowired
+    private SubscriptionService subscriptionService;
 
     @Test
     @DisplayName("Успех - получение списка друзей")
@@ -73,16 +83,14 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Успех - удаление пользователя из друзей")
+    @DisplayName("Успех - удаление пользователя из друзей.")
     void whenDeleteFriendshipThenReturn204AndRemoveFromDb() {
-        var fromUserId = UUID.randomUUID();
+        var fromUserId = UUID.fromString("11111111-7777-3333-2222-111111111111");
         var toUserId =  UUID.randomUUID();
-        createFriendshipBetween(fromUserId, toUserId);
-
+        var offerId = createFriendshipBetween(fromUserId, toUserId);
         var headers = new HttpHeaders();
         headers.set("X-User-Id", fromUserId.toString());
         var entity = new HttpEntity<>(headers);
-
         var responseDelete = restTemplate.exchange(
                 "/api/friends/{friendId}",
                 HttpMethod.DELETE,
@@ -90,12 +98,31 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 Void.class,
                 toUserId
         );
-
         assertThat(responseDelete.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(responseDelete.getBody()).isNull();
 
         var friendship = friendshipRepository.findFriendships(new FriendshipRepository.FindFriendshipsRequest(fromUserId));
         assertThat(friendship.friendships()).hasSize(0);
+
+        var offerAfterDelete = offerFriendshipRepository.findById(new OfferFriendshipRepository.FindByIdRequest(offerId));
+        assertThat(offerAfterDelete.status()).isEqualTo(FriendshipStatus.ACCEPTED);
+
+        var actorSubscriptions = subscriptionService.findSubscriptions(fromUserId);
+        assertThat(actorSubscriptions.subscriptions()).isEmpty();
+        var reverseSubscriptions = subscriptionService.findSubscriptions(toUserId);
+        assertThat(reverseSubscriptions.subscriptions())
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(fromUserId);
+
+        var requestDuplicate = new CreateOfferFriendshipRequest()
+                .fromUserId(fromUserId)
+                .toUserId(toUserId);
+        var responseCreateDuplicate = restTemplate.postForEntity(
+                "/api/offer-friendships/create",
+                requestDuplicate,
+                CreateOfferFriendshipResponse.class
+        );
+        assertThat(responseCreateDuplicate.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
     }
 
     @Test
@@ -158,7 +185,7 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    private void createFriendshipBetween(UUID fromUserId, UUID toUserId) {
+    private UUID createFriendshipBetween(UUID fromUserId, UUID toUserId) {
         var request = new CreateOfferFriendshipRequest()
                 .fromUserId(fromUserId)
                 .toUserId(toUserId);
@@ -182,5 +209,6 @@ class FriendshipsApiE2ETest extends BaseIntegrationTest {
                 AcceptOfferFriendshipResponse.class
         );
         assertThat(responseAccept.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return responseCreate.getBody().getId();
     }
 }

@@ -1,5 +1,6 @@
 package ru.job4j.socialmediaapi.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -8,19 +9,17 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.FriendshipsApi;
 import ru.job4j.socialmediaapi.controller.dto.FindFriendshipsResponse;
 import ru.job4j.socialmediaapi.controller.presenters.FriendshipPresenter;
+import ru.job4j.socialmediaapi.port.CurrentUserProvider;
 import ru.job4j.socialmediaapi.service.FriendshipService;
 
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 public class FriendshipController implements FriendshipsApi {
     private final FriendshipService friendshipService;
     private final FriendshipPresenter friendshipPresenter;
-
-    public FriendshipController(FriendshipService friendshipService, FriendshipPresenter friendshipPresenter) {
-        this.friendshipService = friendshipService;
-        this.friendshipPresenter = friendshipPresenter;
-    }
+    private final CurrentUserProvider currentUserProvider;
 
     @Override
     public ResponseEntity<FindFriendshipsResponse> findFriendships(
@@ -41,15 +40,7 @@ public class FriendshipController implements FriendshipsApi {
 
     @Override
     public ResponseEntity<Void> deleteFriend(@PathVariable("friendId") UUID secondUserId) {
-
-        var servletRequest = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
-                .getRequest();
-        String userIdHeader = servletRequest.getHeader("X-User-Id");
-        if (userIdHeader == null || userIdHeader.isBlank()) {
-            throw new IllegalArgumentException("Missing X-User-Id header");
-        }
-        UUID firstUserId = UUID.fromString(userIdHeader);
-        friendshipService.deleteFriendship(firstUserId, secondUserId);
+        friendshipService.deleteFriendship(currentUserProvider.currentUserId(), secondUserId);
         return ResponseEntity.noContent().build();
     }
 }
