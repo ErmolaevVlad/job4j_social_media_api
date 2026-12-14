@@ -12,8 +12,6 @@ public interface SubscriptionRepository {
 
     FindSubscriptionsResponse findSubscriptions(FindUserRequest request);
 
-    CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate);
-
     void deleteSubscription(DeleteSubscriptionRequest requestDelete);
 
     record CreateFollowerRequest(

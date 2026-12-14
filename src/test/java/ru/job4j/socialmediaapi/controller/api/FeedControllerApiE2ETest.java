@@ -41,7 +41,7 @@ class FeedControllerApiE2ETest extends BaseIntegrationTest {
         UUID postId = UUID.randomUUID();
         Instant now = Instant.now();
 
-        subscriptionRepository.createFollower(new SubscriptionRepository.CreateFollowerRequest(
+        subscriptionRepository.createFollowerIfNotExists(new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(),
                 readerId,
                 authorId,

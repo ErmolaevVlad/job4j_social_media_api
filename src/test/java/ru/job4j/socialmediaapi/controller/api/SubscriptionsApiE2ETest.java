@@ -1,6 +1,5 @@
 package ru.job4j.socialmediaapi.controller.api;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +19,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Disabled
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 @ActiveProfiles("local")
@@ -46,20 +44,11 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
                 "/api/subscriptions/subscribe/{targetUserId}",
                 HttpMethod.PUT,
                 entity,
-                CreateFollowerResponse.class,
+                Void.class,
                 targetUserId
         );
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-
-        var expectedDto = new CreateFollowerResponse()
-                .message("Вы успешно подписались на " + targetUserId.toString());
-
-        assertThat(response.getBody())
-                .usingRecursiveComparison()
-                .isEqualTo(expectedDto);
-
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         var subscriptionsFound = subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(followerId));
         assertThat(subscriptionsFound.subscriptions()).hasSize(1);
         assertThat(subscriptionsFound.subscriptions().getFirst().userId()).isEqualTo(targetUserId);
@@ -278,6 +267,48 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    @DisplayName("Две подписки дают одну связь, отписка удаляет связь")
+    void whenSubscribeTwiceAndUnsubscribeTwiceThenManageSingleSubscriptionInDb() {
+        var followerId = UUID.fromString("11111111-7777-1111-1111-111111111111");
+        var targetUserId = UUID.randomUUID();
+
+        subscribe(followerId, targetUserId);
+
+        var subscriptionsAfterSubscribe = subscriptionRepository.findSubscriptions(
+                new SubscriptionRepository.FindUserRequest(followerId)
+        );
+        assertThat(subscriptionsAfterSubscribe.subscriptions())
+                .extracting(SubscriptionRepository.UserInfo::userId)
+                .containsExactly(targetUserId);
+
+        var headers = new HttpHeaders();
+        headers.set("X-User-Id", followerId.toString());
+        var entity = new HttpEntity<>(headers);
+        var firstUnsubscribeResponse = restTemplate.exchange(
+                "/api/subscriptions/unsubscribe/{targetUserId}",
+                HttpMethod.DELETE,
+                entity,
+                Void.class,
+                targetUserId
+        );
+        assertThat(firstUnsubscribeResponse.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        var secondUnsubscribeResponse = restTemplate.exchange(
+                "/api/subscriptions/unsubscribe/{targetUserId}",
+                HttpMethod.DELETE,
+                entity,
+                ApiErrorResponse.class,
+                targetUserId
+        );
+        assertThat(secondUnsubscribeResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+        var subscriptionsAfterUnsubscribe = subscriptionRepository.findSubscriptions(
+                new SubscriptionRepository.FindUserRequest(followerId)
+        );
+        assertThat(subscriptionsAfterUnsubscribe.subscriptions()).isEmpty();
+    }
+
     private void subscribe(UUID followerId, UUID targetUserId) {
         var headers = new HttpHeaders();
         headers.set("X-User-Id", followerId.toString());
@@ -286,9 +317,9 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
                 "/api/subscriptions/subscribe/{targetUserId}",
                 HttpMethod.PUT,
                 entity,
-                CreateFollowerResponse.class,
+                Void.class,
                 targetUserId
         );
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
     }
 }

@@ -9,16 +9,6 @@ import ru.job4j.socialmediaapi.exception.*;
 @Repository
 public class JdbcSubscriptionRepository implements SubscriptionRepository {
 
-    private static final String CREATE = """
-            INSERT INTO subscriptions (
-                id, follower_id, followed_id,
-                created_at
-            )
-            VALUES (?, ?, ?, ?)
-            RETURNING id, follower_id, followed_id,
-                      created_at
-            """;
-
     private static final String CREATE_IF_NOT_EXISTS = """
         INSERT INTO subscriptions (
             id, follower_id, followed_id, created_at
@@ -54,44 +44,6 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
 
     public JdbcSubscriptionRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
-    }
-
-    @Override
-    public CreateFollowerResponse createFollower(CreateFollowerRequest requestCreate) {
-        try {
-            return jdbcTemplate.queryForObject(
-                    CREATE,
-                    (resultSet, rowNum) -> new CreateFollowerResponse(
-                            resultSet.getObject("id", java.util.UUID.class),
-                            resultSet.getObject("follower_id", java.util.UUID.class),
-                            resultSet.getObject("followed_id", java.util.UUID.class),
-                            resultSet.getTimestamp("created_at").toInstant()
-                    ),
-                    requestCreate.id(),
-                    requestCreate.followerId(),
-                    requestCreate.followedId(),
-                    java.sql.Timestamp.from(requestCreate.createdAt())
-            );
-        } catch (DataIntegrityViolationException ex) {
-            if (ex.getMostSpecificCause() instanceof PSQLException pgException) {
-                var serverError = pgException.getServerErrorMessage();
-                if (serverError != null) {
-                    var constraint = serverError.getConstraint();
-                    if ("uq_follower_followed".equals(constraint)) {
-                        throw new DuplicateSubscriptionException(
-                                "User " + requestCreate.followerId()
-                                        + " is already subscribed to "
-                                        + requestCreate.followedId());
-                    }
-                    if ("chk_not_self_subscriptions".equals(constraint)) {
-                        throw new SelfSubscriptionException(
-                                "User " + requestCreate.followerId() + " cannot subscribe to themselves"
-                        );
-                    }
-                }
-            }
-            throw new DatabaseWriteException("Unexpected data integrity violation during subscription creation", ex);
-        }
     }
 
     @Override

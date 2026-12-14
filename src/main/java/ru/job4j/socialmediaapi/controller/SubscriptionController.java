@@ -1,43 +1,31 @@
 package ru.job4j.socialmediaapi.controller;
 
-import org.springframework.http.HttpStatus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.SubscriptionsApi;
-import ru.job4j.socialmediaapi.controller.dto.CreateFollowerResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindFollowersResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindSubscriptionsResponse;
 import ru.job4j.socialmediaapi.controller.presenters.SubscriptionPresenter;
+import ru.job4j.socialmediaapi.port.CurrentUserProvider;
 import ru.job4j.socialmediaapi.service.SubscriptionService;
 
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 public class SubscriptionController implements SubscriptionsApi {
     private final SubscriptionService subscriptionService;
     private final SubscriptionPresenter subscriptionPresenter;
-
-    public SubscriptionController(SubscriptionService subscriptionService, SubscriptionPresenter subscriptionPresenter) {
-        this.subscriptionService = subscriptionService;
-        this.subscriptionPresenter = subscriptionPresenter;
-    }
+    private final CurrentUserProvider currentUserProvider;
 
     @Override
-    public ResponseEntity<CreateFollowerResponse> createFollower(@PathVariable("targetUserId") UUID targetUserId) {
-
-        var servletRequest = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
-                .getRequest();
-        String userIdHeader = servletRequest.getHeader("X-User-Id");
-        if (userIdHeader == null || userIdHeader.isBlank()) {
-            throw new IllegalArgumentException("Missing X-User-Id header");
-        }
-        UUID follower = UUID.fromString(userIdHeader);
-        var result = subscriptionService.createFollower(follower, targetUserId);
-        var response = subscriptionPresenter.createFollowerResponse(result);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    public ResponseEntity<Void> createFollower(@PathVariable("targetUserId") UUID targetUserId) {
+        subscriptionService.createFollower(currentUserProvider.currentUserId(), targetUserId);
+        return ResponseEntity.noContent().build();
     }
 
     @Override

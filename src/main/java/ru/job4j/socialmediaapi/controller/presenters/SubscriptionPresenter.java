@@ -9,11 +9,6 @@ import java.util.List;
 
 @Component
 public class SubscriptionPresenter {
-    public CreateFollowerResponse createFollowerResponse(SubscriptionRepository.CreateFollowerResponse source) {
-        String text = "Вы успешно подписались на " + source.followedId();
-        return new CreateFollowerResponse()
-                .message(text);
-    }
 
     public FindFollowersResponse findFollowersResponse(
             SubscriptionRepository.FindFollowersResponse source,

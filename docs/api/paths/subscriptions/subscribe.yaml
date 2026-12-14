@@ -12,21 +12,8 @@ put:
         format: uuid
       example: "22222222-2222-2222-2222-222222222222"
   responses:
-    '200':
-      description: Подписка оформлена
-      content:
-        application/json:
-          schema:
-            title: createFollowerResponse
-            type: object
-            required:
-              - message
-            properties:
-              message:
-                type: string
-                example: Вы успешно подписались на пользователя
     '204':
-      description: Подписка уже оформлена
+      description: Подписка успешно оформлена или уже была активна
     '401':
       description: Пользователь не авторизован
       content:
