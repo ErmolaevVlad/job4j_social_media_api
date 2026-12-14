@@ -11,8 +11,6 @@ import org.springframework.http.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
@@ -36,7 +34,6 @@ import java.util.UUID;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "app.local.current-user-id=11111111-1111-1111-1111-111111111111")
-@Transactional(propagation = Propagation.NOT_SUPPORTED)
 @AutoConfigureTestRestTemplate
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
