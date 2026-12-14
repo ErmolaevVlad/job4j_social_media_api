@@ -5,22 +5,23 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import ru.job4j.socialmediaapi.controller.api.BaseIntegrationTest;
 import ru.job4j.socialmediaapi.exception.DomainException;
-import ru.job4j.socialmediaapi.exception.DuplicateSubscriptionException;
 import ru.job4j.socialmediaapi.exception.SelfSubscriptionException;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 
 @Disabled
 @Transactional
 @SpringBootTest
-class JdbcSubscriptionRepositoryTest {
+@ActiveProfiles("local")
+class JdbcSubscriptionRepositoryTest extends BaseIntegrationTest {
 
     @Autowired
     private SubscriptionRepository subscriptionRepository;
@@ -39,14 +40,10 @@ class JdbcSubscriptionRepositoryTest {
                 FOLLOWED,
                 FIXED_NOW
         );
-        var resultCreate = subscriptionRepository.createFollower(request);
-        var expected = new SubscriptionRepository.CreateFollowerResponse(
-                id,
-                FOLLOWER,
-                FOLLOWED,
-                FIXED_NOW
-        );
-        assertThat(resultCreate).isEqualTo(expected);
+        subscriptionRepository.createFollowerIfNotExists(request);
+        var resultCreate = subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(FOLLOWER));
+        assertThat(resultCreate.subscriptions())
+                .extracting(SubscriptionRepository.UserInfo::userId).containsExactly(FOLLOWED);
     }
 
     @Test
@@ -83,7 +80,7 @@ class JdbcSubscriptionRepositoryTest {
                 FOLLOWER,
                 FIXED_NOW
         );
-        assertThatThrownBy(() -> subscriptionRepository.createFollower(request))
+        assertThatThrownBy(() -> subscriptionRepository.createFollowerIfNotExists(request))
                 .isInstanceOf(SelfSubscriptionException.class);
     }
 
@@ -99,12 +96,21 @@ class JdbcSubscriptionRepositoryTest {
                 FIXED_NOW
         );
 
-        assertThatThrownBy(() -> subscriptionRepository.createFollower(secondRequest))
-                .isInstanceOf(DuplicateSubscriptionException.class);
+        assertThatCode(() -> subscriptionRepository.createFollowerIfNotExists(secondRequest))
+                .doesNotThrowAnyException();
+        var expected = new SubscriptionRepository.UserInfo(
+                id,
+                FOLLOWED,
+                FIXED_NOW
+        );
+        var subscriptions = subscriptionRepository.findSubscriptions(
+                new SubscriptionRepository.FindUserRequest(FOLLOWER)
+        );
+        assertThat(subscriptions.subscriptions()).containsExactly(expected);
     }
 
     private void createSubscription(UUID id, UUID follower, UUID followed) throws DomainException {
         var request = new SubscriptionRepository.CreateFollowerRequest(id, follower, followed, FIXED_NOW);
-        subscriptionRepository.createFollower(request);
+        subscriptionRepository.createFollowerIfNotExists(request);
     }
 }

@@ -5,7 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import ru.job4j.socialmediaapi.controller.api.BaseIntegrationTest;
 import ru.job4j.socialmediaapi.exception.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,7 +20,8 @@ import java.util.UUID;
 @Disabled
 @Transactional
 @SpringBootTest
-class JdbcFriendshipRepositoryTest {
+@ActiveProfiles("local")
+class JdbcFriendshipRepositoryTest extends BaseIntegrationTest {
 
     @Autowired
     private OfferFriendshipRepository offerFriendshipRepository;

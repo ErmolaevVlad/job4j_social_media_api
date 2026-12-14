@@ -5,7 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import ru.job4j.socialmediaapi.controller.api.BaseIntegrationTest;
 import ru.job4j.socialmediaapi.exception.DomainException;
 import ru.job4j.socialmediaapi.exception.DuplicateFriendshipRequestException;
 import ru.job4j.socialmediaapi.exception.OfferFriendshipNotFoundException;
@@ -20,7 +22,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Disabled
 @Transactional
 @SpringBootTest
-class JdbcOfferFriendshipRepositoryTest {
+@ActiveProfiles("local")
+class JdbcOfferFriendshipRepositoryTest extends BaseIntegrationTest {
 
     @Autowired
     private OfferFriendshipRepository repository;

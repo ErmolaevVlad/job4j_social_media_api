@@ -5,7 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import ru.job4j.socialmediaapi.controller.api.BaseIntegrationTest;
 import ru.job4j.socialmediaapi.exception.DomainException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,7 +19,8 @@ import java.util.UUID;
 @Disabled
 @Transactional
 @SpringBootTest
-class JdbcFeedRepositoryTest {
+@ActiveProfiles("local")
+class JdbcFeedRepositoryTest extends BaseIntegrationTest {
 
     @Autowired
     private FeedRepository feedRepository;
@@ -41,7 +44,7 @@ class JdbcFeedRepositoryTest {
                 FOLLOWED,
                 FIXED_NOW
         );
-        subscriptionRepository.createFollower(subscriptionRequest);
+        subscriptionRepository.createFollowerIfNotExists(subscriptionRequest);
         var postId = UUID.randomUUID();
         var postRequest = new PostRepository.CreatePostRequest(
                 postId,
@@ -74,7 +77,7 @@ class JdbcFeedRepositoryTest {
     @DisplayName("Успех - не возвращает посты пользователей, на которых нет подписки")
     void whenPostFromNotFollowedUserThenItShouldNotBeInFeed() throws DomainException {
 
-        subscriptionRepository.createFollower(new SubscriptionRepository.CreateFollowerRequest(
+        subscriptionRepository.createFollowerIfNotExists(new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(), FOLLOWER, FOLLOWED, FIXED_NOW
         ));
 
@@ -108,7 +111,7 @@ class JdbcFeedRepositoryTest {
         var subscriptionRequest = new SubscriptionRepository.CreateFollowerRequest(
                 subscriptionId, FOLLOWER, FOLLOWED, FIXED_NOW
         );
-        subscriptionRepository.createFollower(subscriptionRequest);
+        subscriptionRepository.createFollowerIfNotExists(subscriptionRequest);
 
         var postId = UUID.randomUUID();
         postRepository.createPost(new PostRepository.CreatePostRequest(
@@ -134,7 +137,7 @@ class JdbcFeedRepositoryTest {
     @DisplayName("Успех - исключает посты со статусом DELETED")
     void whenPostHasDeleteStatusThenItShouldNotBeInFeed() throws DomainException {
 
-        subscriptionRepository.createFollower(new SubscriptionRepository.CreateFollowerRequest(
+        subscriptionRepository.createFollowerIfNotExists(new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(), FOLLOWER, FOLLOWED, FIXED_NOW
         ));
 
