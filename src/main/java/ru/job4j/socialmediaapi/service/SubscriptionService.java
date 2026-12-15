@@ -30,16 +30,17 @@ public class SubscriptionService {
         subscriptionRepository.deleteSubscription(request);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public SubscriptionRepository.FindFollowersResponse findFollowers(UUID userId) {
         return subscriptionRepository.findFollowers(new SubscriptionRepository.FindUserRequest(userId));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public SubscriptionRepository.FindSubscriptionsResponse findSubscriptions(UUID userId) {
         return subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(userId));
     }
 
+    @Transactional
     public void subscribeIfNotExists(UUID followerId, UUID followedId, Instant createdAt) {
         var request = new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(),
