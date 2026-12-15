@@ -36,7 +36,6 @@ public class PostService {
         return jdbcPostRepository.createPost(createPostRequest);
     }
 
-    @Transactional
     public PostRepository.FindPostResponse getPostById(UUID id) {
         return jdbcPostRepository.findById(new PostRepository.FindPostRequest(id))
                 .orElseThrow(() -> new PostNotFoundException(String.format("Post not found with ID: %s", id)));

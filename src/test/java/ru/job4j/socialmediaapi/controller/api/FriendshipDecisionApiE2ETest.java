@@ -175,10 +175,11 @@ class FriendshipDecisionApiE2ETest extends BaseIntegrationTest {
 
         var offerFriendship = offerFriendshipService.createOfferFriendship(
                 new CreateOfferFriendshipRequest(fromUserId, toUserId));
-        offerFriendshipService.acceptOfferFriendship(offerFriendship.id(), toUserId);
+        var offerFriendshipId = new DecideOfferFriendshipRequest(offerFriendship.id());
+        offerFriendshipService.acceptOfferFriendship(offerFriendshipId, toUserId);
 
         assertThatThrownBy(() -> offerFriendshipService.rejectOfferFriendship(
-                offerFriendship.id(),
+                offerFriendshipId,
                         toUserId))
                 .isInstanceOf(OfferFriendshipAlreadyAcceptedException.class);
 

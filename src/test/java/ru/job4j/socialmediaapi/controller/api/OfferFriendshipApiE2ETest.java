@@ -352,7 +352,7 @@ class OfferFriendshipApiE2ETest extends BaseIntegrationTest {
         assertThat(initialSubscriptions).hasSize(1);
         var originalSubscriptionId = initialSubscriptions.getFirst().id();
 
-        offerFriendshipService.acceptOfferFriendship(createdOffer.id(), toUserId);
+        offerFriendshipService.acceptOfferFriendship(new DecideOfferFriendshipRequest(createdOffer.id()), toUserId);
 
         var dbOffer = repository.findById(new OfferFriendshipRepository.FindByIdRequest(createdOffer.id()));
         assertThat(dbOffer.status()).isEqualTo(FriendshipStatus.ACCEPTED);

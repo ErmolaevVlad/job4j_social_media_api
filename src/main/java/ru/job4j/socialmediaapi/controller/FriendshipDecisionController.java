@@ -19,7 +19,7 @@ public class FriendshipDecisionController implements FriendshipDecisionsApi {
     @Override
     public ResponseEntity<AcceptOfferFriendshipResponse> acceptOfferFriendship(
             DecideOfferFriendshipRequest request) {
-        return offerFriendshipService.acceptOfferFriendship(request.getRequestId(), currentUserProvider.currentUserId())
+        return offerFriendshipService.acceptOfferFriendship(request, currentUserProvider.currentUserId())
                 .map(friendshipDecisionPresenter::presentAcceptOfferFriendshipResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
@@ -28,7 +28,7 @@ public class FriendshipDecisionController implements FriendshipDecisionsApi {
     @Override
     public ResponseEntity<RejectOfferFriendshipsResponse> rejectOfferFriendships(
             DecideOfferFriendshipRequest request) {
-        var result = offerFriendshipService.rejectOfferFriendship(request.getRequestId(), currentUserProvider.currentUserId());
+        var result = offerFriendshipService.rejectOfferFriendship(request, currentUserProvider.currentUserId());
         var response = friendshipDecisionPresenter.presentRejectOfferFriendshipResponse(result);
         return ResponseEntity.ok(response);
     }

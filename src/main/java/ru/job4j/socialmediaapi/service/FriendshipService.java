@@ -14,7 +14,6 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final SubscriptionService subscriptionService;
 
-    @Transactional
     public FriendshipRepository.FindFriendshipsResponse findFriendships(UUID userId) {
         FriendshipRepository.FindFriendshipsRequest findFriendshipsRequest = new FriendshipRepository.FindFriendshipsRequest(
                 userId

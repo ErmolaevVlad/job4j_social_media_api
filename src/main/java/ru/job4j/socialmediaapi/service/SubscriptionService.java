@@ -30,12 +30,10 @@ public class SubscriptionService {
         subscriptionRepository.deleteSubscription(request);
     }
 
-    @Transactional
     public SubscriptionRepository.FindFollowersResponse findFollowers(UUID userId) {
         return subscriptionRepository.findFollowers(new SubscriptionRepository.FindUserRequest(userId));
     }
 
-    @Transactional
     public SubscriptionRepository.FindSubscriptionsResponse findSubscriptions(UUID userId) {
         return subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(userId));
     }

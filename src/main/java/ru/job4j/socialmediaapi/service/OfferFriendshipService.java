@@ -1,5 +1,6 @@
 package ru.job4j.socialmediaapi.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
@@ -14,16 +15,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class OfferFriendshipService {
     private final OfferFriendshipRepository offerFriendshipRepository;
     private final FriendshipRepository friendshipRepository;
     private final SubscriptionService subscriptionService;
-
-    public OfferFriendshipService(OfferFriendshipRepository offerFriendshipRepository, FriendshipRepository friendshipRepository, SubscriptionService subscriptionService) {
-        this.offerFriendshipRepository = offerFriendshipRepository;
-        this.friendshipRepository = friendshipRepository;
-        this.subscriptionService = subscriptionService;
-    }
 
     @Transactional
     public OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(CreateOfferFriendshipRequest apiRequest) {
@@ -49,18 +45,19 @@ public class OfferFriendshipService {
     }
 
     @Transactional
-    public Optional<FriendshipRepository.CreateFriendshipResponse> acceptOfferFriendship(UUID requestId, UUID actorId) {
-        var updated = offerFriendshipRepository.updateStatusOfferFriendship(requestId,
+    public Optional<FriendshipRepository.CreateFriendshipResponse> acceptOfferFriendship(
+            DecideOfferFriendshipRequest offerFriendshipId, UUID actorId) {
+        var updated = offerFriendshipRepository.updateStatusOfferFriendship(offerFriendshipId.getRequestId(),
                 actorId, FriendshipStatus.ACCEPTED);
         if (!updated) {
-            DomainException failure = decisionFailure(requestId, actorId);
+            DomainException failure = decisionFailure(offerFriendshipId.getRequestId(), actorId);
             if (failure instanceof OfferFriendshipAlreadyAcceptedException) {
                 throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been accepted");
             }
             throw failure;
         }
         var offerFriendship = offerFriendshipRepository.findById(
-                new OfferFriendshipRepository.FindByIdRequest(requestId));
+                new OfferFriendshipRepository.FindByIdRequest(offerFriendshipId.getRequestId()));
 
         UUID user1 = offerFriendship.fromUserId();
         UUID user2 = offerFriendship.toUserId();
@@ -85,22 +82,22 @@ public class OfferFriendshipService {
     }
 
     @Transactional
-    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(UUID requestId, UUID actorId) {
+    public OfferFriendshipRepository.FindByIdResponse rejectOfferFriendship(
+            DecideOfferFriendshipRequest offerFriendshipId, UUID actorId) {
 
-        var reject = offerFriendshipRepository.updateStatusOfferFriendship(requestId, actorId,
+        var reject = offerFriendshipRepository.updateStatusOfferFriendship(offerFriendshipId.getRequestId(), actorId,
                 FriendshipStatus.REJECTED);
         if (!reject) {
-            DomainException failure = decisionFailure(requestId, actorId);
+            DomainException failure = decisionFailure(offerFriendshipId.getRequestId(), actorId);
             if (failure instanceof OfferFriendshipAlreadyRejectedException) {
                 throw new OfferFriendshipAlreadyProcessedException("Friendship request has already been rejected");
             }
             throw failure;
         }
         return offerFriendshipRepository.findById(
-                new OfferFriendshipRepository.FindByIdRequest(requestId));
+                new OfferFriendshipRepository.FindByIdRequest(offerFriendshipId.getRequestId()));
     }
 
-    @Transactional(readOnly = true)
     public OfferFriendshipRepository.FindIncomingOfferFriendshipsResponse findIncomingOfferFriendship(UUID userId) {
         OfferFriendshipRepository.FindOfferFriendshipsRequest findOfferFriendshipsRequest =
                 new OfferFriendshipRepository.FindOfferFriendshipsRequest(
@@ -109,7 +106,6 @@ public class OfferFriendshipService {
         return offerFriendshipRepository.findIncomingOfferFriendships(findOfferFriendshipsRequest);
     }
 
-    @Transactional(readOnly = true)
     public OfferFriendshipRepository.FindOutgoingOfferFriendshipsResponse findOutgoingOfferFriendship(UUID userId) {
         OfferFriendshipRepository.FindOfferFriendshipsRequest findOfferFriendshipsRequest =
                 new OfferFriendshipRepository.FindOfferFriendshipsRequest(
