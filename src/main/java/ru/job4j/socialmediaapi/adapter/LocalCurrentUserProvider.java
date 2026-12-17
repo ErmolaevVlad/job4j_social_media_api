@@ -14,6 +14,7 @@ import java.util.UUID;
 @Profile("local")
 public class LocalCurrentUserProvider implements CurrentUserProvider {
 
+    private static final String BEARER_PREFIX = "Bearer ";
     private final UUID defaultUserId;
 
     public LocalCurrentUserProvider(@Value("${app.local.current-user-id}") UUID currentUserId) {
@@ -28,6 +29,14 @@ public class LocalCurrentUserProvider implements CurrentUserProvider {
             String header = request.getHeader("X-User-Id");
             if (header != null && !header.isBlank()) {
                 return UUID.fromString(header);
+            }
+
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
+                String token = authHeader.substring(BEARER_PREFIX.length()).trim();
+                if (!token.isBlank()) {
+                    return UUID.fromString(token);
+                }
             }
         }
         return defaultUserId;

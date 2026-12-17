@@ -17,3 +17,13 @@ springdoc:
     disable-swagger-default-url: true
     try-it-out-enabled: true
     enabled: ${SWAGGER_UI_ENABLED:true}
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      rename:
+        "[@timestamp]": timestamp
+        logger_name: logger
+      add:
+        service: social-media-api

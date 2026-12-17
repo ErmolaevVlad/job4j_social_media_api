@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.controller.dto.*;
 import ru.job4j.socialmediaapi.exception.*;
+import ru.job4j.socialmediaapi.logging.ProcessLog;
 import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.FriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
@@ -20,6 +21,7 @@ public class OfferFriendshipService {
     private final OfferFriendshipRepository offerFriendshipRepository;
     private final FriendshipRepository friendshipRepository;
     private final SubscriptionService subscriptionService;
+    private final ProcessLog processLog;
 
     @Transactional
     public OfferFriendshipRepository.CreateOfferFriendshipResponse createOfferFriendship(CreateOfferFriendshipRequest apiRequest) {
@@ -41,6 +43,8 @@ public class OfferFriendshipService {
                 apiRequest.getToUserId(),
                 now
         );
+        processLog.info("friend_request_accepted", "accept_friend_request",
+                "success", apiRequest.getFromUserId(), response.id());
         return response;
     }
 
@@ -78,6 +82,8 @@ public class OfferFriendshipService {
         var response = friendshipRepository.createFriendship(createFriendshipRequest);
         subscriptionService.subscribeIfNotExists(user1, user2, now);
         subscriptionService.subscribeIfNotExists(user2, user1, now);
+        processLog.info("friend_request_accepted", "accept_friend_request",
+                "success", actorId, offerFriendshipId.getRequestId());
         return response;
     }
 
@@ -94,6 +100,8 @@ public class OfferFriendshipService {
             }
             throw failure;
         }
+        processLog.info("friend_request_accepted", "accept_friend_request",
+                "success", actorId, offerFriendshipId.getRequestId());
         return offerFriendshipRepository.findById(
                 new OfferFriendshipRepository.FindByIdRequest(offerFriendshipId.getRequestId()));
     }
