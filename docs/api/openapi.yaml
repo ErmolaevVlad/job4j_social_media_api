@@ -77,6 +77,8 @@ components:
         instance:
           type: string
           format: uri-reference
+        requestId:
+          type: string
         code:
           $ref: '#/components/schemas/ApiErrorCode'
         violations:

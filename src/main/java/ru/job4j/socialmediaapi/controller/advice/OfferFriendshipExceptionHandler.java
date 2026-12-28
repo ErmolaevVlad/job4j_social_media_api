@@ -1,5 +1,6 @@
 package ru.job4j.socialmediaapi.controller.advice;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -13,16 +14,16 @@ import ru.job4j.socialmediaapi.exception.*;
 public class OfferFriendshipExceptionHandler {
 
     @ExceptionHandler(SelfFriendshipException.class)
-    public ProblemDetail handleSelfFriendship(SelfFriendshipException ex) {
-        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.SELF_FRIEND_REQUEST);
+    public ProblemDetail handleSelfFriendship(SelfFriendshipException ex, HttpServletRequest request) {
+        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.SELF_FRIEND_REQUEST, request);
     }
 
     @ExceptionHandler({
             OfferFriendshipAlreadyProcessedException.class,
             OfferFriendshipAlreadyRejectedException.class
     })
-    public ProblemDetail handleRejectedOrProcessed(RuntimeException ex) {
-        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_REJECTED);
+    public ProblemDetail handleRejectedOrProcessed(RuntimeException ex, HttpServletRequest request) {
+        return ProblemDetails.of(HttpStatus.CONFLICT, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_REJECTED, request);
     }
 
     @ExceptionHandler({
@@ -35,7 +36,7 @@ public class OfferFriendshipExceptionHandler {
     }
 
     @ExceptionHandler(FriendRequestActorMismatchException.class)
-    public ProblemDetail handleFriendRequestActorMismatch(FriendRequestActorMismatchException ex) {
-        return ProblemDetails.of(HttpStatus.FORBIDDEN, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_ACTOR_MISMATCH);
+    public ProblemDetail handleFriendRequestActorMismatch(FriendRequestActorMismatchException ex, HttpServletRequest request) {
+        return ProblemDetails.of(HttpStatus.FORBIDDEN, ex.getMessage(), ApiErrorCode.FRIEND_REQUEST_ACTOR_MISMATCH, request);
     }
 }

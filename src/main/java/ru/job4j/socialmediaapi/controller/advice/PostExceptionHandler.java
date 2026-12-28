@@ -1,5 +1,6 @@
 package ru.job4j.socialmediaapi.controller.advice;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,7 +13,7 @@ import ru.job4j.socialmediaapi.exception.PostNotFoundException;
 public class PostExceptionHandler {
 
     @ExceptionHandler(PostNotFoundException.class)
-    public ProblemDetail handlePostNotFound(PostNotFoundException ex) {
-        return ProblemDetails.of(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.POST_NOT_FOUND);
+    public ProblemDetail handlePostNotFound(PostNotFoundException ex, HttpServletRequest request) {
+        return ProblemDetails.of(HttpStatus.NOT_FOUND, ex.getMessage(), ApiErrorCode.POST_NOT_FOUND, request);
     }
 }
