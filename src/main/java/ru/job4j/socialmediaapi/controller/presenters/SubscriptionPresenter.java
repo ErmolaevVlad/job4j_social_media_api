@@ -10,6 +10,14 @@ import java.util.List;
 @Component
 public class SubscriptionPresenter {
 
+    public CreateFollowerResponse createFollowerResponse(SubscriptionRepository.CreateFollowerResponse source) {
+        return new CreateFollowerResponse()
+                .id(source.id())
+                .followerId(source.followerId())
+                .targetUserId(source.followedId())
+                .createdAt(source.createdAt().atOffset(ZoneOffset.UTC));
+    }
+
     public FindFollowersResponse findFollowersResponse(
             SubscriptionRepository.FindFollowersResponse source,
             int page,

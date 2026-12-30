@@ -1,12 +1,14 @@
 package ru.job4j.socialmediaapi.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import ru.job4j.socialmediaapi.controller.api.SubscriptionsApi;
+import ru.job4j.socialmediaapi.controller.dto.CreateFollowerResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindFollowersResponse;
 import ru.job4j.socialmediaapi.controller.dto.FindSubscriptionsResponse;
 import ru.job4j.socialmediaapi.controller.presenters.SubscriptionPresenter;
@@ -23,9 +25,11 @@ public class SubscriptionController implements SubscriptionsApi {
     private final CurrentUserProvider currentUserProvider;
 
     @Override
-    public ResponseEntity<Void> createFollower(@PathVariable("targetUserId") UUID targetUserId) {
-        subscriptionService.createFollower(currentUserProvider.currentUserId(), targetUserId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<CreateFollowerResponse> createFollower(@PathVariable("targetUserId") UUID targetUserId) {
+        return subscriptionService.createFollower(currentUserProvider.currentUserId(), targetUserId)
+                .map(subscriptionPresenter::createFollowerResponse)
+                .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response))
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @Override

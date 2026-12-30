@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -14,14 +15,14 @@ public class SubscriptionService {
     private final SubscriptionRepository subscriptionRepository;
 
     @Transactional
-    public void createFollower(UUID follower, UUID targetUserId) {
+    public Optional<SubscriptionRepository.CreateFollowerResponse> createFollower(UUID follower, UUID targetUserId) {
         SubscriptionRepository.CreateFollowerRequest createFollowerRequest = new SubscriptionRepository.CreateFollowerRequest(
                 UUID.randomUUID(),
                 follower,
                 targetUserId,
                 Instant.now()
         );
-        subscriptionRepository.createFollowerIfNotExists(createFollowerRequest);
+        return subscriptionRepository.createFollowerIfNotExists(createFollowerRequest);
     }
 
     @Transactional

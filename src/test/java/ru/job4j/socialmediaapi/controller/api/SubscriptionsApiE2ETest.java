@@ -42,13 +42,13 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var response = restTemplate.exchange(
                 "/api/subscriptions/subscribe/{targetUserId}",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 entity,
-                Void.class,
+                CreateFollowerResponse.class,
                 targetUserId
         );
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         var subscriptionsFound = subscriptionRepository.findSubscriptions(new SubscriptionRepository.FindUserRequest(followerId));
         assertThat(subscriptionsFound.subscriptions()).hasSize(1);
         assertThat(subscriptionsFound.subscriptions().getFirst().userId()).isEqualTo(targetUserId);
@@ -68,9 +68,9 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var response = restTemplate.exchange(
                 "/api/subscriptions/subscribe/{targetUserId}",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 entity,
-                Void.class,
+                CreateFollowerResponse.class,
                 targetUserId
         );
 
@@ -202,7 +202,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var response = restTemplate.exchange(
                 "/api/subscriptions/subscribe/{targetUserId}",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 entity,
                 ApiErrorResponse.class,
                 userId
@@ -243,7 +243,7 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
 
         var response = restTemplate.exchange(
                 "/api/subscriptions/subscribe/{targetUserId}",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 entity,
                 ApiErrorResponse.class,
                 "not-a-valid-uuid"
@@ -315,11 +315,11 @@ class SubscriptionsApiE2ETest extends BaseIntegrationTest {
         var entity = new HttpEntity<>(headers);
         var response = restTemplate.exchange(
                 "/api/subscriptions/subscribe/{targetUserId}",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 entity,
-                Void.class,
+                CreateFollowerResponse.class,
                 targetUserId
         );
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 }

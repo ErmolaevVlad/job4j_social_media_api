@@ -2,11 +2,12 @@ package ru.job4j.socialmediaapi.repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SubscriptionRepository {
 
-    void createFollowerIfNotExists(CreateFollowerRequest requestCreate);
+    Optional<CreateFollowerResponse> createFollowerIfNotExists(CreateFollowerRequest requestCreate);
 
     FindFollowersResponse findFollowers(FindUserRequest request);
 

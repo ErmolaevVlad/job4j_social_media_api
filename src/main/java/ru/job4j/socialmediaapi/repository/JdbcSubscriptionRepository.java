@@ -6,6 +6,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.job4j.socialmediaapi.exception.*;
 
+import java.sql.Timestamp;
+import java.util.Optional;
+import java.util.UUID;
+
 @Repository
 public class JdbcSubscriptionRepository implements SubscriptionRepository {
 
@@ -15,6 +19,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
         )
         VALUES (?, ?, ?, ?)
         ON CONFLICT (follower_id, followed_id) DO NOTHING
+        RETURNING id, follower_id, followed_id, created_at
         """;
 
     private static final String SELECT_FOLLOWERS = """
@@ -47,21 +52,27 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public void createFollowerIfNotExists(CreateFollowerRequest requestCreate) {
+    public Optional<CreateFollowerResponse> createFollowerIfNotExists(CreateFollowerRequest requestCreate) {
         try {
-            jdbcTemplate.update(
+            return jdbcTemplate.query(
                     CREATE_IF_NOT_EXISTS,
+                    (resultSet, rowNum) -> new CreateFollowerResponse(
+                            resultSet.getObject("id", UUID.class),
+                            resultSet.getObject("follower_id", UUID.class),
+                            resultSet.getObject("followed_id", UUID.class),
+                            resultSet.getTimestamp("created_at").toInstant()
+                    ),
                     requestCreate.id(),
                     requestCreate.followerId(),
                     requestCreate.followedId(),
-                    java.sql.Timestamp.from(requestCreate.createdAt())
-            );
+                    Timestamp.from(requestCreate.createdAt())
+            ).stream().findFirst();
         } catch (DataIntegrityViolationException ex) {
             if (ex.getMostSpecificCause() instanceof PSQLException pgException) {
                 var serverError = pgException.getServerErrorMessage();
                 if (serverError != null && "chk_not_self_subscriptions".equals(serverError.getConstraint())) {
                     throw new SelfSubscriptionException(
-                            "User " + requestCreate.followerId() + " cannot subscribe to themselves"
+                            "User %s cannot subscribe to themselves".formatted(requestCreate.followerId())
                     );
                 }
             }
@@ -84,7 +95,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                     )
             );
         } catch (org.springframework.dao.DataAccessException ex) {
-            throw new DatabaseReadException("Failed to fetch follower for user: " + request.userId(), ex);
+            throw new DatabaseReadException("Failed to fetch follower for user: %s".formatted(request.userId()), ex);
         }
     }
 
@@ -103,7 +114,7 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
                     )
             );
         } catch (org.springframework.dao.DataAccessException ex) {
-            throw new DatabaseReadException("Failed to fetch subscriptions for user: " + request.userId(), ex);
+            throw new DatabaseReadException("Failed to fetch subscriptions for user: %s".formatted(request.userId()), ex);
         }
     }
 
@@ -118,13 +129,13 @@ public class JdbcSubscriptionRepository implements SubscriptionRepository {
 
             if (rowsAffected == 0) {
                 throw new SubscriptionNotFoundException(
-                        "Subscription not found: user " + request.followerId()
-                                + " is not subscribed to " + request.followedId()
+                        "Subscription not found: user %s is not subscribed to %s"
+                                .formatted(request.followerId(), request.followedId())
                 );
             }
         } catch (org.springframework.dao.DataAccessException ex) {
             throw new DatabaseWriteException(
-                    "Failed to delete subscription for follower: " + request.followerId(), ex
+                    "Failed to delete subscription for follower: %s".formatted(request.followerId()), ex
             );
         }
     }
