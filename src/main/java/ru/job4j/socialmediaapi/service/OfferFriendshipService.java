@@ -43,7 +43,7 @@ public class OfferFriendshipService {
                 apiRequest.getToUserId(),
                 now
         );
-        processLog.info("friend_request_accepted", "accept_friend_request",
+        processLog.info("offer_friend_request_created", "create_offer_friend_request",
                 "success", apiRequest.getFromUserId(), response.id());
         return response;
     }

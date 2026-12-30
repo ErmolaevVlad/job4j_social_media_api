@@ -18,9 +18,12 @@ springdoc:
     try-it-out-enabled: true
     enabled: ${SWAGGER_UI_ENABLED:true}
 logging:
+  file:
+    name: logs/social-media-api.log
   structured:
     format:
       console: logstash
+      file: logstash
     json:
       rename:
         "[@timestamp]": timestamp
